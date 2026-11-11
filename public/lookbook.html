@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lookbook — Ramya Designs Studio | Handmade Dresses & Bridal Couture</title>
+  <meta name="description" content="Editorial Lookbook for Ramya Designs Studio. Handcrafted bespoke dresses, festive gowns, and bridal couture stitched in pure silks and handloom weaves in Kala Ghoda, Mumbai.">
+
+  <!-- Google Fonts: Cormorant Garamond & Jost -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       EDIT HERE: BRAND THEME & CONFIGURATION
+       Customize colors, typography and spacing below.
+       ========================================================================== */
+    :root {
+      --bg-color: #fff6f7;
+      --text-color: #4a3b40;
+      --accent-color: #b04d6c;
+      --accent-hover: #963b55;
+      --accent-subtle: rgba(176, 77, 108, 0.1);
+      --accent-glow: rgba(176, 77, 108, 0.22);
+      --muted-text: #8a7a7f;
+      --card-bg: #ffffff;
+      --card-border: #f8dfe4;
+      --card-border-active: #e3aab8;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --radius-pill: 9999px;
+      --header-height: 76px;
+      --shadow-soft: 0 10px 30px -10px rgba(176, 77, 108, 0.12), 0 4px 12px rgba(74, 59, 64, 0.04);
+      --shadow-lg: 0 20px 48px -12px rgba(176, 77, 108, 0.22), 0 6px 18px rgba(74, 59, 64, 0.06);
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Jost', system-ui, -apple-system, sans-serif;
+      --transition-base: 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* CSS Reset & Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Focus styling for keyboard accessibility */
+    :focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 3px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: color var(--transition-base), opacity var(--transition-base);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all var(--transition-base);
+    }
+
+    /* Eyebrow Label */
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-sans);
+      font-size: 0.725rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-color);
+      margin-bottom: 0.65rem;
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+      }
+    }
+
+    /* ==========================================================================
+       1. STICKY HEADER
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-height);
+      background: rgba(255, 246, 247, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    /* Brand Logo */
+    .brand-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1;
+      gap: 3px;
+    }
+
+    .brand-logo .logo-main {
+      font-family: var(--font-serif);
+      font-size: 2.1rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text-color);
+      transition: color var(--transition-base);
+    }
+
+    .brand-logo:hover .logo-main {
+      color: var(--accent-color);
+    }
+
+    .brand-logo .logo-sub {
+      font-family: var(--font-sans);
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--accent-color);
+      margin-left: 1px;
+    }
+
+    /* Navigation */
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 2.25rem;
+    }
+
+    .site-nav a {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-color);
+      position: relative;
+      padding: 0.35rem 0;
+    }
+
+    .site-nav a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      height: 1.5px;
+      background: var(--accent-color);
+      transition: width var(--transition-base);
+    }
+
+    .site-nav a:hover {
+      color: var(--accent-color);
+    }
+
+    .site-nav a:hover::after,
+    .site-nav a.active::after {
+      width: 100%;
+    }
+
+    /* Header Action Icons */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+    }
+
+    .header-action-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-color);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--card-border);
+      transition: all var(--transition-base);
+      position: relative;
+    }
+
+    .header-action-btn:hover {
+      background: #ffffff;
+      color: var(--accent-color);
+      border-color: var(--card-border-active);
+      transform: translateY(-1px);
+    }
+
+    .header-action-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke-width: 1.8;
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-color);
+    }
+
+    /* Mobile Menu Toggle */
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      align-items: center;
+      justify-content: center;
+      color: var(--text-color);
+      border: 1px solid var(--card-border);
+      background: #ffffff;
+    }
+
+    .mobile-menu-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .site-nav {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: flex;
+      }
+      .header-actions .header-action-btn:first-child {
+        display: none;
+      }
+    }
+
+    /* Mobile Nav Drawer */
+    .mobile-nav-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 59, 64, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-base);
+    }
+
+    .mobile-nav-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mobile-nav-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 82%;
+      max-width: 320px;
+      background: var(--bg-color);
+      z-index: 61;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      box-shadow: -10px 0 30px rgba(74, 59, 64, 0.15);
+      transform: translateX(100%);
+      transition: transform var(--transition-base);
+    }
+
+    .mobile-nav-overlay.open .mobile-nav-drawer {
+      transform: translateX(0);
+    }
+
+    .mobile-drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 1.25rem;
+    }
+
+    .mobile-nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .mobile-nav-links a {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      color: var(--text-color);
+      padding: 0.25rem 0;
+    }
+
+    .mobile-nav-links a:hover {
+      color: var(--accent-color);
+    }
+
+    /* ==========================================================================
+       2. HERO SECTION
+       ========================================================================== */
+    .hero-section {
+      padding: 5rem 0 4rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-content {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .hero-headline {
+      font-family: var(--font-serif);
+      font-size: clamp(2.4rem, 5.2vw, 4.2rem);
+      font-weight: 300;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      color: var(--text-color);
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-headline em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent-color);
+    }
+
+    .hero-intro {
+      font-family: var(--font-sans);
+      font-size: clamp(0.98rem, 1.3vw, 1.15rem);
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--muted-text);
+      max-width: 600px;
+      margin: 0 auto 2rem;
+    }
+
+    .hero-scroll-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted-text);
+      padding: 0.45rem 1rem;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .hero-scroll-hint svg {
+      width: 14px;
+      height: 14px;
+      animation: bounce 2s infinite;
+      color: var(--accent-color);
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(4px); }
+      60% { transform: translateY(2px); }
+    }
+
+    /* ==========================================================================
+       3. EDITORIAL SCROLL GALLERY (300vh Section with Sticky Viewport)
+       ========================================================================== */
+    .editorial-section {
+      position: relative;
+      height: 300vh;
+      margin: 1rem 0 3rem;
+    }
+
+    /* Sticky Viewport sticks right below the 76px sticky header */
+    .gallery-sticky-viewport {
+      position: sticky;
+      top: var(--header-height);
+      height: calc(100vh - var(--header-height));
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1rem 0;
+      box-sizing: border-box;
+    }
+
+    .gallery-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      padding: 0 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .gallery-header h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    .gallery-progress-bar-wrap {
+      width: 160px;
+      height: 3px;
+      background: var(--card-border);
+      border-radius: var(--radius-pill);
+      margin: 0.75rem auto 0;
+      overflow: hidden;
+    }
+
+    .gallery-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--accent-color);
+      border-radius: var(--radius-pill);
+      transition: width 0.08s linear;
+    }
+
+    /* Horizontal Moving Track */
+    .gallery-track-container {
+      width: 100%;
+      position: relative;
+      overflow: visible;
+      padding: 1rem 0;
+      flex-shrink: 0;
+    }
+
+    .gallery-track {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+      width: max-content;
+      will-change: transform;
+      padding-left: 2rem;
+      padding-right: 2rem;
+      /* Notice: No CSS transition on transform to avoid fighting requestAnimationFrame */
+    }
+
+    /* Individual Image Card */
+    .lookbook-card {
+      position: relative;
+      flex-shrink: 0;
+      width: 310px;
+      border-radius: var(--radius);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transform-origin: center center;
+      transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  box-shadow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  border-color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Active Expanded Card (Closest to Center) */
+    .lookbook-card.is-active {
+      width: 440px;
+      border-color: var(--card-border-active);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+    }
+
+    /* Visual Media Area (Gradient or Image) */
+    .card-media {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: var(--accent-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .lookbook-card:hover .card-media img,
+    .lookbook-card.is-active .card-media img {
+      transform: scale(1.05);
+    }
+
+    /* Styled placeholder when image src is empty */
+    .card-placeholder-pattern {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+      color: #ffffff;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .placeholder-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.18) 0%, rgba(74,59,64,0.3) 100%);
+    }
+
+    .placeholder-motif {
+      position: relative;
+      z-index: 2;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.9rem;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+
+    .placeholder-motif svg {
+      width: 26px;
+      height: 26px;
+      color: #ffffff;
+      stroke-width: 1.6;
+    }
+
+    .placeholder-tag {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-pill);
+      backdrop-filter: blur(6px);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    }
+
+    /* Card Details Bottom Container */
+    .card-info {
+      padding: 1.25rem 1.4rem;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      border-top: 1px solid var(--card-border);
+      flex-grow: 1;
+      justify-content: space-between;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--text-color);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-category {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-color);
+      background: var(--accent-subtle);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      flex-shrink: 0;
+    }
+
+    /* Dynamic Expanded Content: Caption + "View" Button */
+    .card-expanded-content {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  opacity 0.3s ease,
+                  transform 0.3s ease;
+      transform: translateY(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      pointer-events: none;
+    }
+
+    .lookbook-card.is-active .card-expanded-content {
+      max-height: 180px;
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      margin-top: 0.35rem;
+    }
+
+    .card-caption {
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 300;
+      line-height: 1.55;
+      color: var(--muted-text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .btn-view-look {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1.25rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-color);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 14px rgba(176, 77, 108, 0.28);
+      transition: background-color var(--transition-base),
+                  transform var(--transition-base),
+                  box-shadow var(--transition-base);
+    }
+
+    .btn-view-look:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(176, 77, 108, 0.36);
+    }
+
+    .btn-view-look svg {
+      width: 14px;
+      height: 14px;
+      transition: transform var(--transition-base);
+    }
+
+    .btn-view-look:hover svg {
+      transform: translateX(2px);
+    }
+
+    /* Mobile Carousel Fallback for Touch & Small Screens */
+    @media (max-width: 768px) {
+      .editorial-section {
+        height: auto;
+        padding: 2.5rem 0;
+        margin: 0;
+      }
+
+      .gallery-sticky-viewport {
+        position: static;
+        height: auto;
+        padding: 0;
+      }
+
+      .gallery-track-container {
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        padding: 1rem 8vw 2rem;
+        scrollbar-width: none;
+      }
+
+      .gallery-track-container::-webkit-scrollbar {
+        display: none;
+      }
+
+      .gallery-track {
+        transform: none !important;
+        padding-left: 0;
+        padding-right: 0;
+        gap: 16px;
+      }
+
+      .lookbook-card {
+        scroll-snap-align: center;
+        width: 82vw;
+        max-width: 340px;
+      }
+
+      .lookbook-card.is-active {
+        width: 82vw;
+        max-width: 340px;
+        transform: none;
+      }
+
+      .lookbook-card .card-expanded-content {
+        max-height: 180px;
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+
+    /* ==========================================================================
+       4. LIGHTBOX MODAL
+       ========================================================================== */
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(38, 28, 32, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-base);
+      color: #ffffff;
+    }
+
+    .lightbox-modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Lightbox Top Header Bar */
+    .lightbox-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .lightbox-counter {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .lightbox-btn-close {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-base);
+    }
+
+    .lightbox-btn-close:hover {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      transform: rotate(90deg);
+    }
+
+    /* Lightbox Main Stage */
+    .lightbox-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 1.25rem 4.5rem;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .lightbox-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: all var(--transition-base);
+    }
+
+    .lightbox-arrow:hover {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .lightbox-arrow.prev {
+      left: 1.5rem;
+    }
+
+    .lightbox-arrow.next {
+      right: 1.5rem;
+    }
+
+    .lightbox-arrow svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2;
+    }
+
+    /* Lightbox Content Viewer Card */
+    .lightbox-content-card {
+      max-width: 860px;
+      width: 100%;
+      max-height: min(84vh, 600px);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      overflow: hidden;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+      animation: modalFadeIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .lightbox-image-panel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lightbox-image-panel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .lightbox-meta-panel {
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.25rem;
+      background: rgba(30, 20, 24, 0.75);
+      backdrop-filter: blur(10px);
+      overflow-y: auto;
+    }
+
+    .lightbox-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ffd0dc;
+      background: rgba(176, 77, 108, 0.35);
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(176, 77, 108, 0.45);
+    }
+
+    .lightbox-title {
+      font-family: var(--font-serif);
+      font-size: 2.1rem;
+      font-weight: 400;
+      line-height: 1.2;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .lightbox-desc {
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 300;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .lightbox-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .lightbox-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 1.6rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-color);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: all var(--transition-base);
+    }
+
+    .lightbox-cta-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(176, 77, 108, 0.4);
+    }
+
+    /* Thumbnail Strip Bottom */
+    .lightbox-thumbnails {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 1.1rem 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      overflow-x: auto;
+      max-width: 100%;
+      flex-shrink: 0;
+    }
+
+    .lightbox-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 2px solid transparent;
+      opacity: 0.55;
+      transition: all var(--transition-base);
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .lightbox-thumb.is-active,
+    .lightbox-thumb:hover {
+      opacity: 1;
+      border-color: var(--accent-color);
+      transform: scale(1.08);
+    }
+
+    .lightbox-thumb-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      background-size: cover;
+      background-position: center;
+    }
+
+    @media (max-width: 768px) {
+      .lightbox-stage {
+        padding: 0.75rem;
+      }
+      .lightbox-content-card {
+        grid-template-columns: 1fr;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+      .lightbox-image-panel {
+        min-height: 220px;
+        height: 220px;
+      }
+      .lightbox-meta-panel {
+        padding: 1.5rem 1.25rem;
+      }
+      .lightbox-title {
+        font-size: 1.6rem;
+      }
+      .lightbox-arrow {
+        width: 40px;
+        height: 40px;
+      }
+      .lightbox-arrow.prev { left: 0.5rem; }
+      .lightbox-arrow.next { right: 0.5rem; }
+    }
+
+    /* ==========================================================================
+       5. OUR STORY BLOCK
+       ========================================================================== */
+    .story-section {
+      padding: 6.5rem 0 5.5rem;
+      position: relative;
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4.5rem;
+      align-items: center;
+    }
+
+    .story-image-wrap {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 4 / 4.8;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .story-image-canvas {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 45%, #f48fb1 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem;
+      text-align: center;
+      color: #ffffff;
+      position: relative;
+    }
+
+    .story-image-canvas .silk-motif {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 24px rgba(176, 77, 108, 0.2);
+    }
+
+    .story-image-canvas .silk-motif svg {
+      width: 36px;
+      height: 36px;
+      color: #ffffff;
+    }
+
+    .story-image-canvas h3 {
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      font-weight: 400;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 8px rgba(74, 59, 64, 0.2);
+    }
+
+    .story-image-canvas p {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 4px rgba(74, 59, 64, 0.2);
+    }
+
+    .story-badge-floating {
+      position: absolute;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-soft);
+      text-align: left;
+    }
+
+    .story-badge-floating span {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-color);
+    }
+
+    .story-badge-floating strong {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      color: var(--text-color);
+      font-weight: 500;
+    }
+
+    .story-content {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .story-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 3.8vw, 3.2rem);
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--text-color);
+      letter-spacing: -0.015em;
+      margin-bottom: 1.5rem;
+    }
+
+    .story-paragraph {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--muted-text);
+      margin-bottom: 2.25rem;
+    }
+
+    .story-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-color);
+      position: relative;
+      padding-bottom: 4px;
+    }
+
+    .story-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1.5px;
+      background: var(--accent-color);
+      transition: width var(--transition-base), transform var(--transition-base);
+    }
+
+    .story-link:hover {
+      color: var(--accent-hover);
+    }
+
+    .story-link:hover::after {
+      transform: scaleX(1.08);
+      background: var(--accent-hover);
+    }
+
+    .story-link svg {
+      width: 16px;
+      height: 16px;
+      transition: transform var(--transition-base);
+    }
+
+    .story-link:hover svg {
+      transform: translateX(4px);
+    }
+
+    @media (max-width: 900px) {
+      .story-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+      .story-image-wrap {
+        aspect-ratio: 16 / 12;
+      }
+    }
+
+    /* ==========================================================================
+       6. SIMPLE FOOTER
+       ========================================================================== */
+    .site-footer {
+      background: #fbeef1;
+      border-top: 1px solid var(--card-border);
+      padding: 5rem 0 3rem;
+      margin-top: auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 3.5rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .footer-desc {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--muted-text);
+      max-width: 320px;
+    }
+
+    .footer-col-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text-color);
+      margin-bottom: 1.2rem;
+    }
+
+    .footer-contact-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      color: var(--muted-text);
+    }
+
+    .footer-contact-list a:hover {
+      color: var(--accent-color);
+    }
+
+    .footer-social-icons {
+      display: flex;
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    .social-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      color: var(--text-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-base);
+    }
+
+    .social-btn:hover {
+      background: var(--accent-color);
+      color: #ffffff;
+      border-color: var(--accent-color);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(176, 77, 108, 0.25);
+    }
+
+    .social-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--card-border);
+      padding-top: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      color: var(--muted-text);
+    }
+
+    @media (max-width: 768px) {
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+      .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* ==========================================================================
+       7. FLOATING "CHAT ON WHATSAPP" PILL BUTTON
+       ========================================================================== */
+    .floating-whatsapp {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.8rem 1.4rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-color);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(176, 77, 108, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all var(--transition-base);
+    }
+
+    .floating-whatsapp:hover {
+      background: var(--accent-hover);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(176, 77, 108, 0.45);
+      color: #ffffff;
+    }
+
+    .floating-whatsapp svg {
+      width: 19px;
+      height: 19px;
+      fill: currentColor;
+    }
+
+    /* ==========================================================================
+       ACCESSIBILITY & REDUCED MOTION
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .editorial-section {
+        height: auto;
+      }
+
+      .gallery-sticky-viewport {
+        position: static;
+        height: auto;
+      }
+
+      .gallery-track-container {
+        overflow-x: auto;
+      }
+
+      .gallery-track {
+        transform: none !important;
+        padding: 1rem 0;
+      }
+
+      .lookbook-card {
+        width: 320px !important;
+      }
+
+      .card-expanded-content {
+        max-height: 180px !important;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       1. STICKY HEADER
+       ========================================================================== -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <!-- Logo Text -->
+      <a href="/" class="brand-logo" aria-label="Ramya Designs Studio Home">
+        <span class="logo-main">Ramya</span>
+        <span class="logo-sub">DESIGNS STUDIO</span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="site-nav" role="navigation" aria-label="Main Navigation">
+        <a href="/shop">Shop</a>
+        <a href="/shop?category=Bridal">Bridal</a>
+        <a href="/bespoke">Bespoke</a>
+        <a href="#story">Our Story</a>
+        <a href="/contact">Contact</a>
+      </nav>
+
+      <!-- Action Icons: Search, Wishlist, Cart -->
+      <div class="header-actions">
+        <button class="header-action-btn" aria-label="Search Collection" title="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <a href="/wishlist" class="header-action-btn" aria-label="View Wishlist" title="Wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </a>
+
+        <a href="/cart" class="header-action-btn" aria-label="View Shopping Cart" title="Shopping Cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="badge-dot" aria-hidden="true"></span>
+        </a>
+
+        <!-- Mobile Menu Hamburger -->
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Navigation Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay" aria-hidden="true">
+    <div class="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+      <div class="mobile-drawer-header">
+        <div class="brand-logo">
+          <span class="logo-main">Ramya</span>
+          <span class="logo-sub">DESIGNS STUDIO</span>
+        </div>
+        <button class="lightbox-btn-close" id="mobileDrawerClose" aria-label="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <nav class="mobile-nav-links">
+        <a href="/shop" class="mobile-link">Shop Collection</a>
+        <a href="/shop?category=Bridal" class="mobile-link">Bridal Couture</a>
+        <a href="/bespoke" class="mobile-link">Bespoke Orders</a>
+        <a href="#story" class="mobile-link">Our Story</a>
+        <a href="/contact" class="mobile-link">Studio &amp; Contact</a>
+      </nav>
+    </div>
+  </div>
+
+  <main>
+    <!-- ==========================================================================
+         2. HERO SECTION
+         ========================================================================== -->
+    <section class="hero-section">
+      <div class="container hero-content">
+        <span class="eyebrow">Edition 2026 Lookbook</span>
+        <h1 class="hero-headline">
+          Heirloom Silks &amp; Bespoke Silhouettes <em>Handcrafted with Love</em>
+        </h1>
+        <p class="hero-intro">
+          A curated lookbook of celebratory couture, hand-cut tailored dresses, and bridal heirlooms crafted with personal warmth in Kala Ghoda, Mumbai.
+        </p>
+        <div class="hero-scroll-hint" aria-hidden="true">
+          <span>Scroll down to experience the pieces</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <polyline points="19 12 12 19 5 12"></polyline>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         3. EDITORIAL SCROLL GALLERY (300vh Section)
+         ========================================================================== -->
+    <section class="editorial-section" id="editorialGallery" aria-label="Editorial Lookbook Gallery">
+      <div class="gallery-sticky-viewport">
+        <!-- Gallery Header -->
+        <div class="gallery-header">
+          <span class="eyebrow">The Signature Collection</span>
+          <h2>Couture Pieces in Motion</h2>
+          <div class="gallery-progress-bar-wrap" aria-hidden="true">
+            <div class="gallery-progress-bar" id="galleryProgressBar"></div>
+          </div>
+        </div>
+
+        <!-- Horizontal Track Viewport -->
+        <div class="gallery-track-container" id="galleryTrackContainer">
+          <div class="gallery-track" id="galleryTrack" role="region" aria-label="Horizontal Lookbook Slider">
+            <!-- Cards rendered dynamically via JavaScript for clean configuration -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         5. OUR STORY BLOCK
+         ========================================================================== -->
+    <section class="story-section" id="story" aria-labelledby="storyHeading">
+      <div class="container">
+        <div class="story-grid">
+          <!-- Story Image / Visual Side -->
+          <div class="story-image-wrap">
+            <div class="story-image-canvas">
+              <div class="silk-motif" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                  <path d="M2 17l10 5 10-5"></path>
+                  <path d="M2 12l10 5 10-5"></path>
+                </svg>
+              </div>
+              <h3>Artisan Tailoring</h3>
+              <p>Studio 4, Rampart Row, Kala Ghoda</p>
+            </div>
+            <div class="story-badge-floating">
+              <span>Pure Craftsmanship</span>
+              <strong>100% Hand-cut &amp; Stitched</strong>
+            </div>
+          </div>
+
+          <!-- Story Text Side -->
+          <div class="story-content">
+            <span class="eyebrow">Our Story</span>
+            <h2 class="story-heading" id="storyHeading">
+              Handmade with Love, Stitched for Comfort
+            </h2>
+            <p class="story-paragraph">
+              Ramya Designs Studio was founded with a simple wish: to bring back the warmth of thoughtful, personal tailoring. Every dress is created in our studio using pure Mulberry silks, breathable handloom weaves, and delicate needlework that feels soft against your skin and fits you like a dream.
+            </p>
+            <a href="http://localhost:3000/about" class="story-link">
+              <span>Read our story</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       4. FULL-SCREEN LIGHTBOX MODAL
+       ========================================================================== -->
+  <div class="lightbox-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Lookbook Details View">
+    <!-- Top Bar -->
+    <div class="lightbox-topbar">
+      <span class="lightbox-counter" id="lightboxCounter">01 / 06</span>
+      <button class="lightbox-btn-close" id="lightboxClose" aria-label="Close Lookbook View (Esc)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Main Stage: Prev, Content Card, Next -->
+    <div class="lightbox-stage" id="lightboxStage">
+      <!-- Previous Button -->
+      <button class="lightbox-arrow prev" id="lightboxPrev" aria-label="Previous Look (Left Arrow)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <!-- Central Card -->
+      <div class="lightbox-content-card" id="lightboxContentCard">
+        <!-- Image/Gradient Panel -->
+        <div class="lightbox-image-panel" id="lightboxImagePanel"></div>
+
+        <!-- Meta Details Panel -->
+        <div class="lightbox-meta-panel">
+          <span class="lightbox-badge" id="lightboxBadge">Bridal Couture</span>
+          <h2 class="lightbox-title" id="lightboxTitle">Gown Title</h2>
+          <p class="lightbox-desc" id="lightboxDesc">Gown description and handcrafted details.</p>
+          <div class="lightbox-cta-row">
+            <a href="https://wa.me/919214517402?text=Hello%20Ramya%20Designs%20Studio!%20I%20would%20love%20to%20inquire%20about%20custom%20stitching%20for%20this%20lookbook%20design." target="_blank" rel="noopener noreferrer" class="lightbox-cta-btn" id="lightboxWhatsAppBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/>
+              </svg>
+              <span>Inquire on WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Button -->
+      <button class="lightbox-arrow next" id="lightboxNext" aria-label="Next Look (Right Arrow)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom Thumbnail Strip -->
+    <div class="lightbox-thumbnails" id="lightboxThumbnails" role="tablist" aria-label="Lookbook Thumbnails">
+      <!-- Rendered dynamically -->
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       6. SIMPLE FOOTER
+       ========================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Brand Info -->
+        <div class="footer-brand">
+          <div class="brand-logo">
+            <span class="logo-main">Ramya</span>
+            <span class="logo-sub">DESIGNS STUDIO</span>
+          </div>
+          <p class="footer-desc">
+            A warm boutique studio crafting handmade celebratory dresses, festive gowns, and bespoke bridal heirlooms in Kala Ghoda, Mumbai.
+          </p>
+          <!-- Social Icons -->
+          <div class="footer-social-icons">
+            <!-- Instagram -->
+            <a href="https://www.instagram.com/ramyadesigns_7?cplk=ZnM1czhub2x2ZW9u" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Follow us on Instagram">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </a>
+            <!-- Facebook -->
+            <a href="https://www.facebook.com/share/1kbkGgDq1E/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Visit us on Facebook">
+              <svg viewBox="0 0 24 24">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+            </a>
+            <!-- YouTube -->
+            <a href="https://youtube.com/@ramyadesigns.7?si=D_0GvdqF1telGqpd" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Subscribe on YouTube">
+              <svg viewBox="0 0 24 24">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </a>
+            <!-- Pinterest -->
+            <a href="https://pin.it/2iaa196Wi" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Explore our Pinterest">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 0C5.373 0 0 5.372 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738a.36.36 0 0 1 .083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.631-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12 0-6.628-5.373-12-12-12z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Studio Address & Hours -->
+        <div>
+          <h4 class="footer-col-title">Studio Atelier</h4>
+          <ul class="footer-contact-list">
+            <li>Studio 4, Heritage Arts Enclave,</li>
+            <li>Rampart Row, Kala Ghoda, Fort,</li>
+            <li>Mumbai, Maharashtra 400001</li>
+            <li style="margin-top: 0.5rem; color: var(--accent-color); font-weight: 500;">
+              Tue – Sun: 11:00 AM – 7:30 PM
+            </li>
+          </ul>
+        </div>
+
+        <!-- Direct Contact -->
+        <div>
+          <h4 class="footer-col-title">Get in Touch</h4>
+          <ul class="footer-contact-list">
+            <li>
+              Phone: <a href="tel:+919214517402">+91 92145 17402</a>
+            </li>
+            <li>
+              WhatsApp: <a href="https://wa.me/919214517402" target="_blank" rel="noopener noreferrer">+91 92145 17402</a>
+            </li>
+            <li>
+              Email: <a href="mailto:hello@ramyadesigns.com">hello@ramyadesigns.com</a>
+            </li>
+            <li style="margin-top: 0.5rem;">
+              <a href="/contact" style="color: var(--accent-color); font-weight: 500;">Book a Studio Trial &rarr;</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Copyright -->
+      <div class="footer-bottom">
+        <p>&copy; 2026 Ramya Designs Studio. Handcrafted in India. All rights reserved.</p>
+        <p>Bespoke Tailoring &bull; Pure Silks &bull; Custom Sizing</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       7. FLOATING "CHAT ON WHATSAPP" PILL BUTTON
+       ========================================================================== -->
+  <a href="https://wa.me/919214517402?text=Hello%20Ramya%20Designs%20Studio!%20I%20am%20browsing%20the%20lookbook%20and%20would%20love%20to%20know%20more."
+     target="_blank"
+     rel="noopener noreferrer"
+     class="floating-whatsapp"
+     aria-label="Chat directly on WhatsApp with Ramya Designs Studio">
+    <svg viewBox="0 0 24 24">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/>
+    </svg>
+    <span>Chat on WhatsApp</span>
+  </a>
+
+  <!-- ==========================================================================
+       JAVASCRIPT: EDITORIAL LOOKBOOK LOGIC & CONFIGURATION
+       ========================================================================== -->
+  <script>
+    /* ==========================================================================
+       EDIT HERE: IMAGES & LOOKBOOK DATA CONFIGURATION
+       Add your photo URLs into 'src' when ready.
+       When 'src' is empty (""), a rich aesthetic gradient placeholder is shown.
+       ========================================================================== */
+    const WHATSAPP_PHONE = "919214517402";
+
+    const images = [
+      {
+        id: 1,
+        title: "Gulmohar Organza Anarkali",
+        category: "Bridal",
+        caption: "Layered whisper-weight silk organza in warm terracotta-rose with hand-beaded zardozi needlework along the plunging neckline and cuffs.",
+        src: "", // Replace with your image file/URL e.g. "/images/gulmohar-1.jpg"
+        gradient: "linear-gradient(145deg, #fce4ec 0%, #f48fb1 45%, #ad1457 100%)",
+        accentTone: "#ad1457"
+      },
+      {
+        id: 2,
+        title: "Noor Velvet Corset Midi",
+        category: "Party Wear",
+        caption: "Architectural boned corset in deep wine micro-velvet, paired with an opulent flared tea-length skirt tailored for evening celebrations.",
+        src: "",
+        gradient: "linear-gradient(145deg, #f3e5f5 0%, #ce93d8 45%, #6a1b9a 100%)",
+        accentTone: "#6a1b9a"
+      },
+      {
+        id: 3,
+        title: "Blush Dahlia Silk Gown",
+        category: "Festive",
+        caption: "Pure Mulberry crepe silk gown adorned with hand-stitched tonal pearls and airy cascading godets that flutter with every step.",
+        src: "",
+        gradient: "linear-gradient(145deg, #fff3e0 0%, #ffccbc 45%, #d81b60 100%)",
+        accentTone: "#d81b60"
+      },
+      {
+        id: 4,
+        title: "Champagne Royale Lehenga",
+        category: "Bridal",
+        caption: "Delicate heritage lehenga set in soft champagne gold tissue silk, enriched with fine cutdana work and a gossamer veil.",
+        src: "",
+        gradient: "linear-gradient(145deg, #fff8e1 0%, #ffe082 40%, #ff8f00 100%)",
+        accentTone: "#ff8f00"
+      },
+      {
+        id: 5,
+        title: "Sultana Emerald Jamdani",
+        category: "Everyday Silk",
+        caption: "Lightweight woven Jamdani silk silhouette featuring antique gold zari borders and a relaxed, universally flattering cut.",
+        src: "",
+        gradient: "linear-gradient(145deg, #e8f5e9 0%, #a5d6a7 45%, #2e7d32 100%)",
+        accentTone: "#2e7d32"
+      },
+      {
+        id: 6,
+        title: "Rosewood Drape Sari-Gown",
+        category: "Bridal Troussseau",
+        caption: "Pre-pleated evening hybrid gown with an asymmetrical pallu drape in raw silk and rose gold bullion embroidery.",
+        src: "",
+        gradient: "linear-gradient(145deg, #ede7f6 0%, #b39ddb 45%, #512da8 100%)",
+        accentTone: "#512da8"
+      }
+    ];
+
+    /* ==========================================================================
+       INITIALIZATION & RENDERING
+       ========================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      const galleryTrack = document.getElementById("galleryTrack");
+      const galleryTrackContainer = document.getElementById("galleryTrackContainer");
+      const gallerySection = document.getElementById("editorialGallery");
+      const progressBar = document.getElementById("galleryProgressBar");
+      const lightboxModal = document.getElementById("lightboxModal");
+      const lightboxClose = document.getElementById("lightboxClose");
+      const lightboxPrev = document.getElementById("lightboxPrev");
+      const lightboxNext = document.getElementById("lightboxNext");
+      const lightboxImagePanel = document.getElementById("lightboxImagePanel");
+      const lightboxTitle = document.getElementById("lightboxTitle");
+      const lightboxBadge = document.getElementById("lightboxBadge");
+      const lightboxDesc = document.getElementById("lightboxDesc");
+      const lightboxCounter = document.getElementById("lightboxCounter");
+      const lightboxThumbnails = document.getElementById("lightboxThumbnails");
+      const lightboxWhatsAppBtn = document.getElementById("lightboxWhatsAppBtn");
+
+      let currentActiveIndex = 0;
+      let lightboxIndex = 0;
+      let lastFocusedElement = null;
+
+      // 1. Render Gallery Cards
+      function renderCards() {
+        galleryTrack.innerHTML = "";
+        lightboxThumbnails.innerHTML = "";
+
+        images.forEach((item, index) => {
+          // Lookbook Card
+          const card = document.createElement("article");
+          card.className = `lookbook-card ${index === 0 ? "is-active" : ""}`;
+          card.dataset.index = index;
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("role", "button");
+          card.setAttribute("aria-label", `View ${item.title}`);
+
+          // Media Content: Image if src exists, otherwise rich gradient placeholder
+          let mediaHtml = "";
+          if (item.src && item.src.trim() !== "") {
+            mediaHtml = `<img src="${item.src}" alt="${item.title}" loading="lazy">`;
+          } else {
+            mediaHtml = `
+              <div class="card-placeholder-pattern" style="background: ${item.gradient};">
+                <div class="placeholder-overlay"></div>
+                <div class="placeholder-motif">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                    <path d="M2 17l10 5 10-5"></path>
+                    <path d="M2 12l10 5 10-5"></path>
+                  </svg>
+                </div>
+                <span class="placeholder-tag">Lookbook 0${index + 1}</span>
+              </div>
+            `;
+          }
+
+          card.innerHTML = `
+            <div class="card-media">
+              ${mediaHtml}
+            </div>
+            <div class="card-info">
+              <div class="card-top-row">
+                <h3 class="card-title">${item.title}</h3>
+                <span class="card-category">${item.category}</span>
+              </div>
+              <div class="card-expanded-content">
+                <p class="card-caption">${item.caption}</p>
+                <button type="button" class="btn-view-look" data-view="${index}">
+                  <span>View Details</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+
+          // Card Click & Keyboard Selection
+          card.addEventListener("click", () => {
+            openLightbox(index);
+          });
+
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openLightbox(index);
+            }
+          });
+
+          galleryTrack.appendChild(card);
+
+          // Thumbnail for Lightbox
+          const thumb = document.createElement("button");
+          thumb.className = `lightbox-thumb ${index === 0 ? "is-active" : ""}`;
+          thumb.dataset.thumbIndex = index;
+          thumb.setAttribute("aria-label", `Go to ${item.title}`);
+          thumb.innerHTML = `
+            <div class="lightbox-thumb-inner" style="background: ${item.gradient};">
+              ${item.src ? `<img src="${item.src}" alt="${item.title}" style="width:100%;height:100%;object-fit:cover;">` : `0${index + 1}`}
+            </div>
+          `;
+          thumb.addEventListener("click", () => {
+            showLightboxItem(index);
+          });
+          lightboxThumbnails.appendChild(thumb);
+        });
+      }
+
+      renderCards();
+
+      const cards = document.querySelectorAll(".lookbook-card");
+      const thumbnails = document.querySelectorAll(".lightbox-thumb");
+
+      /* ==========================================================================
+         2. EDITORIAL VERTICAL SCROLL -> HORIZONTAL MOTION
+         Vanilla JS with transform & requestAnimationFrame (No external libs)
+         ========================================================================== */
+      let isReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let isMobile = window.innerWidth <= 768;
+
+      window.addEventListener("resize", () => {
+        isReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        isMobile = window.innerWidth <= 768;
+        if (!isMobile && !isReducedMotion) {
+          updateScrollGallery();
+        }
+      });
+
+      function updateScrollGallery() {
+        if (isMobile || isReducedMotion || !gallerySection || !galleryTrack) return;
+
+        const rect = gallerySection.getBoundingClientRect();
+        const viewportHeight = window.innerHeight;
+        const headerOffset = 76; // Match sticky header height
+
+        // Scroll progress within the 300vh section:
+        // Starts exactly when top of section reaches header bottom (rect.top <= headerOffset)
+        // Ends when section bottom reaches viewport bottom
+        const scrollDistance = -(rect.top - headerOffset);
+        const totalDistance = rect.height - (viewportHeight - headerOffset);
+        const progress = Math.min(Math.max(scrollDistance / totalDistance, 0), 1);
+
+        // Update progress bar
+        if (progressBar) {
+          progressBar.style.width = `${(progress * 100).toFixed(1)}%`;
+        }
+
+        // Compute translation to center card 0 at progress = 0 and last card at progress = 1:
+        const screenCenter = window.innerWidth / 2;
+        const card0 = cards[0];
+        const cardLast = cards[cards.length - 1];
+
+        if (!card0 || !cardLast) return;
+
+        // Position of Card 0 center relative to track
+        const center0 = card0.offsetLeft + (card0.offsetWidth / 2);
+        const translate0 = screenCenter - center0;
+
+        // Position of Last Card center relative to track
+        const centerLast = cardLast.offsetLeft + (cardLast.offsetWidth / 2);
+        const translateLast = screenCenter - centerLast;
+
+        // Linear interpolation between the two centering states
+        const currentTranslate = translate0 + progress * (translateLast - translate0);
+        galleryTrack.style.transform = `translate3d(${currentTranslate}px, 0, 0)`;
+
+        // Find the card closest to the horizontal center of the screen
+        let closestIdx = 0;
+        let minDiff = Infinity;
+        cards.forEach((card, idx) => {
+          const b = card.getBoundingClientRect();
+          const c = b.left + (b.width / 2);
+          const diff = Math.abs(screenCenter - c);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestIdx = idx;
+          }
+        });
+
+        if (closestIdx !== currentActiveIndex) {
+          currentActiveIndex = closestIdx;
+          cards.forEach((card, idx) => {
+            card.classList.toggle("is-active", idx === closestIdx);
+          });
+        }
+      }
+
+      // Smooth RAF scroll listener for Desktop
+      let ticking = false;
+      window.addEventListener("scroll", () => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            updateScrollGallery();
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+
+      // Run on initial page load
+      updateScrollGallery();
+
+      // Mobile Horizontal Carousel Scroll Listener
+      if (galleryTrackContainer) {
+        galleryTrackContainer.addEventListener("scroll", () => {
+          if (!isMobile) return;
+          const containerCenter = galleryTrackContainer.getBoundingClientRect().left + (galleryTrackContainer.offsetWidth / 2);
+          let closestIdx = 0;
+          let minDiff = Infinity;
+          cards.forEach((card, idx) => {
+            const b = card.getBoundingClientRect();
+            const c = b.left + (b.width / 2);
+            const diff = Math.abs(containerCenter - c);
+            if (diff < minDiff) {
+              minDiff = diff;
+              closestIdx = idx;
+            }
+          });
+
+          cards.forEach((card, idx) => {
+            card.classList.toggle("is-active", idx === closestIdx);
+          });
+
+          if (progressBar) {
+            progressBar.style.width = `${((closestIdx / (cards.length - 1)) * 100).toFixed(1)}%`;
+          }
+        }, { passive: true });
+      }
+
+      /* ==========================================================================
+         3. FULL-SCREEN LIGHTBOX MODAL LOGIC
+         ========================================================================== */
+      function openLightbox(index) {
+        lastFocusedElement = document.activeElement;
+        lightboxIndex = index;
+        lightboxModal.classList.add("is-open");
+        document.body.style.overflow = "hidden";
+        showLightboxItem(index);
+        lightboxClose.focus();
+      }
+
+      function closeLightbox() {
+        lightboxModal.classList.remove("is-open");
+        document.body.style.overflow = "";
+        if (lastFocusedElement) {
+          lastFocusedElement.focus();
+        }
+      }
+
+      function showLightboxItem(index) {
+        if (index < 0) index = images.length - 1;
+        if (index >= images.length) index = 0;
+        lightboxIndex = index;
+
+        const item = images[index];
+
+        // Update text
+        lightboxTitle.textContent = item.title;
+        lightboxBadge.textContent = item.category;
+        lightboxDesc.textContent = item.caption;
+        lightboxCounter.textContent = `0${index + 1} / 0${images.length}`;
+
+        // WhatsApp inquiry link with specific design title
+        const encodedTitle = encodeURIComponent(`Hello Ramya Designs Studio! I am admiring the "${item.title}" from your lookbook and would like to inquire about bespoke sizing & pricing.`);
+        lightboxWhatsAppBtn.href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodedTitle}`;
+
+        // Update image panel
+        if (item.src && item.src.trim() !== "") {
+          lightboxImagePanel.innerHTML = `<img src="${item.src}" alt="${item.title}">`;
+        } else {
+          lightboxImagePanel.innerHTML = `
+            <div class="card-placeholder-pattern" style="background: ${item.gradient}; width: 100%; height: 100%;">
+              <div class="placeholder-overlay"></div>
+              <div class="placeholder-motif" style="width: 76px; height: 76px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width: 36px; height: 36px;">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                  <path d="M2 17l10 5 10-5"></path>
+                  <path d="M2 12l10 5 10-5"></path>
+                </svg>
+              </div>
+              <span class="placeholder-tag" style="font-size: 0.8rem; padding: 0.45rem 1.1rem;">Lookbook 0${index + 1}</span>
+            </div>
+          `;
+        }
+
+        // Update thumbnail active states
+        thumbnails.forEach((thumb, tIdx) => {
+          if (tIdx === index) {
+            thumb.classList.add("is-active");
+            thumb.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          } else {
+            thumb.classList.remove("is-active");
+          }
+        });
+      }
+
+      function prevLightbox() {
+        showLightboxItem(lightboxIndex - 1);
+      }
+
+      function nextLightbox() {
+        showLightboxItem(lightboxIndex + 1);
+      }
+
+      // Event listeners for Lightbox controls
+      lightboxClose.addEventListener("click", closeLightbox);
+      lightboxPrev.addEventListener("click", prevLightbox);
+      lightboxNext.addEventListener("click", nextLightbox);
+
+      // Click on background backdrop to close
+      lightboxModal.addEventListener("click", (e) => {
+        if (e.target === lightboxModal || e.target.id === "lightboxStage") {
+          closeLightbox();
+        }
+      });
+
+      // Keyboard navigation (Esc, ArrowLeft, ArrowRight)
+      document.addEventListener("keydown", (e) => {
+        if (!lightboxModal.classList.contains("is-open")) return;
+
+        if (e.key === "Escape") {
+          closeLightbox();
+        } else if (e.key === "ArrowLeft") {
+          prevLightbox();
+        } else if (e.key === "ArrowRight") {
+          nextLightbox();
+        }
+      });
+
+      // Touch swipe support for mobile
+      let touchStartX = 0;
+      let touchEndX = 0;
+      const swipeThreshold = 45;
+
+      lightboxModal.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      lightboxModal.addEventListener("touchend", (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        const diff = touchEndX - touchStartX;
+        if (Math.abs(diff) > swipeThreshold) {
+          if (diff < 0) {
+            nextLightbox(); // Swiped left -> next
+          } else {
+            prevLightbox(); // Swiped right -> prev
+          }
+        }
+      }, { passive: true });
+
+      /* ==========================================================================
+         4. MOBILE DRAWER NAVIGATION
+         ========================================================================== */
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileNavOverlay = document.getElementById("mobileNavOverlay");
+      const mobileDrawerClose = document.getElementById("mobileDrawerClose");
+      const mobileLinks = document.querySelectorAll(".mobile-link");
+
+      function openMobileMenu() {
+        mobileNavOverlay.classList.add("open");
+        mobileMenuBtn.setAttribute("aria-expanded", "true");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeMobileMenu() {
+        mobileNavOverlay.classList.remove("open");
+        mobileMenuBtn.setAttribute("aria-expanded", "false");
+        document.body.style.overflow = "";
+      }
+
+      if (mobileMenuBtn) mobileMenuBtn.addEventListener("click", openMobileMenu);
+      if (mobileDrawerClose) mobileDrawerClose.addEventListener("click", closeMobileMenu);
+      if (mobileNavOverlay) {
+        mobileNavOverlay.addEventListener("click", (e) => {
+          if (e.target === mobileNavOverlay) closeMobileMenu();
+        });
+      }
+      mobileLinks.forEach(link => link.addEventListener("click", closeMobileMenu));
+    });
+  </script>
+</body>
+</html>
