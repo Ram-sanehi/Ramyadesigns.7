@@ -94,6 +94,7 @@ export interface CartItem {
   slug: string;
   image: string;
   size: DressSize;
+  color?: string;
   priceInr: number;
   quantity: number;
   customMeasurements?: CustomMeasurements;
@@ -235,6 +236,7 @@ export interface OrderItem {
   slug: string;
   image: string;
   size: DressSize;
+  color?: string;
   unitPriceInr: number;
   quantity: number;
   totalPriceInr: number;

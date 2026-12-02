@@ -1,12 +1,37 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MessageCircle, ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { ALL_PRODUCTS } from "@/lib/data";
+import { formatINR } from "@/lib/utils";
+import { safeGetStorageArray } from "@/lib/localStorage";
+import { Product } from "@/types";
 
 export const HeroSection: React.FC = () => {
+  const [products, setProducts] = useState<Product[]>(ALL_PRODUCTS);
+
+  useEffect(() => {
+    const storedProds = safeGetStorageArray<Product>("ramya_products", (item) =>
+      item && typeof item === "object" && typeof (item as Product).id === "string"
+        ? (item as Product)
+        : null
+    );
+    if (storedProds.length > 0) {
+      setProducts(storedProds);
+    }
+  }, []);
+
+  const minPrice = useMemo(() => {
+    const validPrices = products
+      .filter((p) => p.isPublished !== false)
+      .map((p) => p.discountedPriceInr || p.basePriceInr)
+      .filter((price): price is number => typeof price === "number" && !isNaN(price) && price > 0);
+
+    return validPrices.length > 0 ? Math.min(...validPrices) : 28500;
+  }, [products]);
   return (
     <section className="relative min-h-[85vh] sm:min-h-[90vh] w-full flex items-center justify-center overflow-hidden bg-charcoal-900 select-none">
       {/* Background Image with warm rose-tinted gradient overlay */}
@@ -43,9 +68,9 @@ export const HeroSection: React.FC = () => {
           Handcrafted festive & party wear tailored to your exact measurements, delivered to your door.
         </p>
 
-        {/* Dresses from ₹10,000 line */}
+        {/* Dynamic price line */}
         <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-tulip-300/40 mb-8 text-xs sm:text-sm font-sans font-medium text-tulip-200">
-          <span>Dresses from ₹10,000</span>
+          <span>Dresses from {formatINR(minPrice)}</span>
           <span className="text-white/40">•</span>
           <span className="text-white/90 font-light">Free delivery across India</span>
         </div>

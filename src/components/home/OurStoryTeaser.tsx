@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 
+import { IMAGES } from "@/constants/images";
+
 export const OurStoryTeaser: React.FC = () => {
   return (
     <section className="py-16 sm:py-24 bg-blush-50/60 border-b border-tulip-200/60">
@@ -14,8 +16,8 @@ export const OurStoryTeaser: React.FC = () => {
           <div className="md:col-span-5 relative">
             <div className="relative aspect-[4/3] sm:aspect-[4/5] w-full rounded-2xl overflow-hidden bg-tulip-100 shadow-soft border border-tulip-200">
               <Image
-                src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1000&q=85"
-                alt="Handcrafted tailoring at Ramya Designs"
+                src={IMAGES.studio.founderAtelier}
+                alt="Ramya Designs Studio in Mumbai"
                 fill
                 sizes="(max-width: 768px) 100vw, 40vw"
                 className="object-cover object-center"

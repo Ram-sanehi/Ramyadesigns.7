@@ -36,21 +36,81 @@ type CategoryChip = (typeof CATEGORY_CHIPS)[number];
 const SIZES: (string | DressSize)[] = ["All", "XS", "S", "M", "L", "XL", "Custom"];
 const FABRICS = ["All", "Mulberry Silk", "Velvet", "Organza", "Chiffon", "Raw Silk", "Pure Linen"];
 
+function isBridalFestiveParam(param: string | null): boolean {
+  return (param || "").toLowerCase().replace(/[^a-z]+/g, " ").trim() === "bridal festive";
+}
+
+function matchesProductCategory(p: Product, category: Exclude<CategoryChip, "All">): boolean {
+  if (category === "Bridal") {
+    return (
+      p.occasion === "Bridal" ||
+      Boolean(p.tags?.some((t) => t.toLowerCase().includes("bridal"))) ||
+      p.name.toLowerCase().includes("bridal") ||
+      p.name.toLowerCase().includes("lehenga")
+    );
+  }
+  if (category === "Party Wear") {
+    return (
+      p.occasion === "Party Wear" ||
+      Boolean(p.tags?.some((t) => t.toLowerCase().includes("party"))) ||
+      p.name.toLowerCase().includes("gown") ||
+      p.name.toLowerCase().includes("midi")
+    );
+  }
+  if (category === "Festive") {
+    return (
+      p.occasion === "Festive" ||
+      Boolean(p.tags?.some((t) => t.toLowerCase().includes("festive"))) ||
+      p.name.toLowerCase().includes("anarkali") ||
+      p.name.toLowerCase().includes("velvet")
+    );
+  }
+  return (
+    p.occasion === "Casual" ||
+    p.occasion === "Everyday" ||
+    Boolean(p.tags?.some((t) => t.toLowerCase().includes("casual") || t.toLowerCase().includes("everyday"))) ||
+    p.name.toLowerCase().includes("maxi") ||
+    Boolean(p.fabric?.toLowerCase().includes("linen"))
+  );
+}
+
+function matchesCollectionCategory(
+  col: (typeof ALL_COLLECTIONS)[number],
+  category: Exclude<CategoryChip, "All">
+): boolean {
+  const tag = (col.category || "").toLowerCase();
+  if (category === "Bridal") return tag.includes("bridal") || col.slug.includes("trousseau");
+  if (category === "Party Wear") return tag.includes("party") || col.slug.includes("gulmohar");
+  if (category === "Festive") return tag.includes("festive") || col.slug.includes("velvet");
+  return tag.includes("casual") || col.slug.includes("monsoon");
+}
+
+function matchesGalleryCategory(item: PortfolioItem, category: Exclude<CategoryChip, "All">): boolean {
+  const cat = (item.category || "").toLowerCase();
+  if (category === "Bridal") return cat.includes("bridal") || cat.includes("wedding");
+  if (category === "Party Wear") return cat.includes("gown") || cat.includes("dress") || cat.includes("cocktail");
+  if (category === "Festive") return cat.includes("festive") || cat.includes("embroidery") || cat.includes("zardozi");
+  return cat.includes("casual") || cat.includes("resort");
+}
+
 export const ShopView: React.FC = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
 
   // Active category chip from URL or state
   const initialCategoryParam = searchParams.get("category");
-  const initialCategory: CategoryChip =
-    CATEGORY_CHIPS.find(
-      (c) => c.toLowerCase() === (initialCategoryParam || "").toLowerCase().replace("-", " ")
-    ) || "All";
+  const initialBridalFestive = isBridalFestiveParam(initialCategoryParam);
+  const initialCategory: CategoryChip = initialBridalFestive
+    ? "All"
+    : CATEGORY_CHIPS.find(
+        (c) => c.toLowerCase() === (initialCategoryParam || "").toLowerCase().replace("-", " ")
+      ) || "All";
 
   // Active collection filter from URL
   const initialCollectionParam = searchParams.get("collection") || "All";
 
   const [activeChip, setActiveChip] = useState<CategoryChip>(initialCategory);
+  const [isBridalFestive, setIsBridalFestive] = useState<boolean>(initialBridalFestive);
   const [selectedCollection, setSelectedCollection] = useState<string>(initialCollectionParam);
   const [activeTab, setActiveTab] = useState<"dresses" | "collections" | "gallery">(
     initialCollectionParam !== "All" ? "dresses" : "dresses"
@@ -71,12 +131,21 @@ export const ShopView: React.FC = () => {
   useEffect(() => {
     const cat = searchParams.get("category");
     if (cat) {
-      const matched = CATEGORY_CHIPS.find(
-        (c) => c.toLowerCase() === cat.toLowerCase().replace("-", " ")
-      );
-      if (matched) {
-        setActiveChip(matched);
+      if (isBridalFestiveParam(cat)) {
+        setIsBridalFestive(true);
+        setActiveChip("All");
+      } else {
+        setIsBridalFestive(false);
+        const matched = CATEGORY_CHIPS.find(
+          (c) => c.toLowerCase() === cat.toLowerCase().replace("-", " ")
+        );
+        if (matched) {
+          setActiveChip(matched);
+        }
       }
+    } else {
+      setIsBridalFestive(false);
+      setActiveChip("All");
     }
 
     const colParam = searchParams.get("collection");
@@ -110,6 +179,7 @@ export const ShopView: React.FC = () => {
   }, [selectedCollection]);
 
   const handleChipClick = (chip: CategoryChip) => {
+    setIsBridalFestive(false);
     setActiveChip(chip);
     setSelectedCollection("All");
     if (chip === "All") {
@@ -123,7 +193,9 @@ export const ShopView: React.FC = () => {
     setSelectedCollection(colSlug);
     setActiveTab("dresses");
     if (colSlug === "All") {
-      if (activeChip === "All") {
+      if (isBridalFestive) {
+        router.push("/shop?category=bridal-festive", { scroll: false });
+      } else if (activeChip === "All") {
         router.push("/shop", { scroll: false });
       } else {
         router.push(`/shop?category=${encodeURIComponent(activeChip)}`, { scroll: false });
@@ -144,37 +216,14 @@ export const ShopView: React.FC = () => {
         if (!matchesCollection) return false;
       }
 
-      // 2. Category chip match (when no specific collection is chosen)
-      if (activeChip !== "All" && !selectedCollectionObj) {
-        if (activeChip === "Bridal") {
-          const isBridal =
-            p.occasion === "Bridal" ||
-            p.tags?.some((t) => t.toLowerCase().includes("bridal")) ||
-            p.name.toLowerCase().includes("bridal") ||
-            p.name.toLowerCase().includes("lehenga");
-          if (!isBridal) return false;
-        } else if (activeChip === "Party Wear") {
-          const isParty =
-            p.occasion === "Party Wear" ||
-            p.tags?.some((t) => t.toLowerCase().includes("party")) ||
-            p.name.toLowerCase().includes("gown") ||
-            p.name.toLowerCase().includes("midi");
-          if (!isParty) return false;
-        } else if (activeChip === "Festive") {
-          const isFestive =
-            p.occasion === "Festive" ||
-            p.tags?.some((t) => t.toLowerCase().includes("festive")) ||
-            p.name.toLowerCase().includes("anarkali") ||
-            p.name.toLowerCase().includes("velvet");
-          if (!isFestive) return false;
-        } else if (activeChip === "Everyday") {
-          const isEveryday =
-            p.occasion === "Casual" ||
-            p.occasion === "Everyday" ||
-            p.tags?.some((t) => t.toLowerCase().includes("casual") || t.toLowerCase().includes("everyday")) ||
-            p.name.toLowerCase().includes("maxi") ||
-            p.fabric?.toLowerCase().includes("linen");
-          if (!isEveryday) return false;
+      // 2. Category chip / bridal-festive match (when no specific collection is chosen)
+      if (!selectedCollectionObj) {
+        if (isBridalFestive) {
+          if (!matchesProductCategory(p, "Bridal") && !matchesProductCategory(p, "Festive")) {
+            return false;
+          }
+        } else if (activeChip !== "All") {
+          if (!matchesProductCategory(p, activeChip)) return false;
         }
       }
 
@@ -198,33 +247,29 @@ export const ShopView: React.FC = () => {
       if (sortBy === "popular") return (b.stockCount || 0) - (a.stockCount || 0);
       return 0;
     });
-  }, [selectedCollectionObj, activeChip, selectedFabric, priceRange, sortBy]);
+  }, [selectedCollectionObj, isBridalFestive, activeChip, selectedFabric, priceRange, sortBy]);
 
   // Filtered Collections matching the chip
   const filteredCollections = useMemo(() => {
+    if (isBridalFestive) {
+      return ALL_COLLECTIONS.filter(
+        (col) => matchesCollectionCategory(col, "Bridal") || matchesCollectionCategory(col, "Festive")
+      );
+    }
     if (activeChip === "All") return ALL_COLLECTIONS;
-    return ALL_COLLECTIONS.filter((col) => {
-      const tag = (col.category || "").toLowerCase();
-      if (activeChip === "Bridal") return tag.includes("bridal") || col.slug.includes("trousseau");
-      if (activeChip === "Party Wear") return tag.includes("party") || col.slug.includes("gulmohar");
-      if (activeChip === "Festive") return tag.includes("festive") || col.slug.includes("velvet");
-      if (activeChip === "Everyday") return tag.includes("casual") || col.slug.includes("monsoon");
-      return true;
-    });
-  }, [activeChip]);
+    return ALL_COLLECTIONS.filter((col) => matchesCollectionCategory(col, activeChip));
+  }, [isBridalFestive, activeChip]);
 
   // Filtered Gallery items matching the chip
   const filteredGallery = useMemo(() => {
+    if (isBridalFestive) {
+      return PORTFOLIO_ITEMS.filter(
+        (item) => matchesGalleryCategory(item, "Bridal") || matchesGalleryCategory(item, "Festive")
+      );
+    }
     if (activeChip === "All") return PORTFOLIO_ITEMS;
-    return PORTFOLIO_ITEMS.filter((item) => {
-      const cat = (item.category || "").toLowerCase();
-      if (activeChip === "Bridal") return cat.includes("bridal") || cat.includes("wedding");
-      if (activeChip === "Party Wear") return cat.includes("gown") || cat.includes("dress") || cat.includes("cocktail");
-      if (activeChip === "Festive") return cat.includes("festive") || cat.includes("embroidery") || cat.includes("zardozi");
-      if (activeChip === "Everyday") return cat.includes("casual") || cat.includes("resort");
-      return true;
-    });
-  }, [activeChip]);
+    return PORTFOLIO_ITEMS.filter((item) => matchesGalleryCategory(item, activeChip));
+  }, [isBridalFestive, activeChip]);
 
   const activeFiltersCount =
     (selectedCollection !== "All" ? 1 : 0) +
@@ -238,7 +283,9 @@ export const ShopView: React.FC = () => {
     setSelectedFabric("All");
     setPriceRange("All");
     setSortBy("featured");
-    if (activeChip === "All") {
+    if (isBridalFestive) {
+      router.push("/shop?category=bridal-festive", { scroll: false });
+    } else if (activeChip === "All") {
       router.push("/shop", { scroll: false });
     } else {
       router.push(`/shop?category=${encodeURIComponent(activeChip)}`, { scroll: false });
@@ -251,7 +298,7 @@ export const ShopView: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 sm:pb-12 text-center">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-tulip-100/80 border border-tulip-200 text-rose-700 font-sans text-xs uppercase tracking-widest font-semibold mb-3">
           <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-          <span>Ramya Designs Studio Shop</span>
+          <span>Ramya Designs Shop</span>
           <Sparkles className="w-3.5 h-3.5 text-rose-500" />
         </div>
 
@@ -266,7 +313,7 @@ export const ShopView: React.FC = () => {
         <div className="mt-8 flex items-center justify-center">
           <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-2 px-2 max-w-full no-scrollbar">
             {CATEGORY_CHIPS.map((chip) => {
-              const isActive = activeChip === chip;
+              const isActive = !isBridalFestive && activeChip === chip;
               return (
                 <button
                   key={chip}
@@ -323,6 +370,10 @@ export const ShopView: React.FC = () => {
                     <span>
                       {" "}in <span className="text-rose-600 font-medium">{selectedCollectionObj.title}</span>
                     </span>
+                  ) : isBridalFestive ? (
+                    <span>
+                      {" "}in <span className="text-rose-600 font-medium">Bridal & Festive</span>
+                    </span>
                   ) : activeChip !== "All" ? (
                     <span>
                       {" "}in <span className="text-rose-600 font-medium">{activeChip}</span>
@@ -337,6 +388,19 @@ export const ShopView: React.FC = () => {
                       onClick={() => handleCollectionSelect("All")}
                       className="hover:text-rose-900 ml-0.5"
                       aria-label="Remove collection filter"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+
+                {isBridalFestive && !selectedCollectionObj && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-tulip-100 text-rose-700 text-xs font-medium border border-tulip-200">
+                    <span>Bridal &amp; Festive</span>
+                    <button
+                      onClick={() => handleChipClick("All")}
+                      className="hover:text-rose-900 ml-0.5"
+                      aria-label="Remove Bridal & Festive filter"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -386,7 +450,8 @@ export const ShopView: React.FC = () => {
                 <ShoppingBag className="w-12 h-12 text-rose-300 mx-auto mb-3" />
                 <h3 className="font-serif text-2xl text-charcoal-900 mb-1">No Dresses Found</h3>
                 <p className="font-sans text-xs text-charcoal-500 max-w-sm mx-auto mb-6">
-                  We couldn't find any designs matching your selected filters in {activeChip}.
+                  We couldn't find any designs matching your selected filters in{" "}
+                  {isBridalFestive ? "Bridal & Festive" : activeChip}.
                 </p>
                 <Button variant="secondary" size="sm" onClick={handleResetFilters}>
                   Clear All Filters
@@ -502,7 +567,7 @@ export const ShopView: React.FC = () => {
                   onClick={() => setSelectedGalleryItem(item)}
                   className="group relative rounded-2xl overflow-hidden bg-white border border-tulip-200/80 shadow-soft cursor-pointer hover:shadow-elevated transition-all flex flex-col"
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-tulip-100">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#FFF8F8]">
                     <Image
                       src={item.image}
                       alt={item.title}

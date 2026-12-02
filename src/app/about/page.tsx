@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   Gem,
 } from "lucide-react";
+import { IMAGES } from "@/constants/images";
 
 const CRAFTSMANSHIP_STEPS = [
   {
@@ -32,7 +33,7 @@ const CRAFTSMANSHIP_STEPS = [
     title: "Threads, Stones & Pearl Embellishments",
     desc: "Working hands-on with delicate threads, semi-precious stones, natural pearls, and beads. We handcraft detailed motifs that transform simple fabric into bespoke wearable art.",
     icon: <Gem className="w-5 h-5 text-rose-600" />,
-    image: "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80",
+    image: IMAGES.studio.tailoringDetail,
   },
   {
     step: "03",
@@ -54,7 +55,7 @@ const STUDIO_GALLERY = [
   {
     title: "Embellishment Workstation",
     subtitle: "Hand-threading pearls & zardozi stones",
-    image: "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80",
+    image: IMAGES.studio.clothesRack,
   },
   {
     title: "Drape & Pattern Sculpting",
@@ -99,7 +100,7 @@ export default function AboutPage() {
             <div className="pt-2 flex flex-wrap items-center gap-4 font-sans text-xs">
               <Link href="/shop">
                 <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Explore Boutique Shop
+                  Explore Shop
                 </Button>
               </Link>
               <Link href="/bespoke">
@@ -111,13 +112,13 @@ export default function AboutPage() {
           </div>
 
           <div className="lg:col-span-5 relative">
-            <div className="relative aspect-[3/4] rounded-3xl overflow-hidden shadow-hover border border-tulip-200">
+            <div className="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-hover border border-tulip-200">
               <Image
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1200&q=85"
+                src="/images/ramya-founder-studio.jpg"
                 alt="Ramya - Founder and Creative Director of Ramya Designs"
                 fill
                 priority
-                className="object-cover object-top"
+                className="object-cover object-center"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/60 via-transparent to-transparent" />
               <div className="absolute bottom-6 left-6 right-6 text-white">
@@ -176,7 +177,7 @@ export default function AboutPage() {
                 {/* Sub-section Photo 1: Embellishments & Threads */}
                 <div className="relative h-64 sm:h-80 w-full rounded-2xl overflow-hidden my-6 border border-tulip-200 shadow-soft">
                   <Image
-                    src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1200&q=85"
+                    src={IMAGES.studio.fabricLibrary}
                     alt="Handmade threads, pearls, and stones embellishment work"
                     fill
                     className="object-cover"

@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import { TESTIMONIALS } from "@/lib/data";
 import { Quote, Sparkles } from "lucide-react";
+import { InitialAvatar } from "@/components/ui/InitialAvatar";
+import { ReadAllReviewsLink } from "./ReadAllReviewsLink";
 
 export const CustomerReviews: React.FC = () => {
   // If no reviews are available, hide this section completely
@@ -20,10 +21,10 @@ export const CustomerReviews: React.FC = () => {
     return {
       id: item.id,
       quote: item.quote,
+      firstName,
       clientNameAndCity: `${firstName}, ${city}`,
       dressName: item.dressName,
       dressImage: item.dressImage,
-      avatar: item.avatar,
     };
   });
 
@@ -71,16 +72,7 @@ export const CustomerReviews: React.FC = () => {
 
               {/* Client Info: First name and city only */}
               <div className="pt-4 border-t border-tulip-200/70 flex items-center gap-3">
-                {review.avatar && (
-                  <div className="relative w-10 h-10 rounded-full overflow-hidden border border-rose-200 shrink-0">
-                    <Image
-                      src={review.avatar}
-                      alt={review.clientNameAndCity}
-                      fill
-                      className="object-cover object-top"
-                    />
-                  </div>
-                )}
+                <InitialAvatar name={review.firstName} size="md" />
                 <div>
                   <span className="font-sans text-sm font-semibold text-charcoal-900 block">
                     {review.clientNameAndCity}
@@ -95,6 +87,8 @@ export const CustomerReviews: React.FC = () => {
             </div>
           ))}
         </div>
+
+        <ReadAllReviewsLink />
       </div>
     </section>
   );

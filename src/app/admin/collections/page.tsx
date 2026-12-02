@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { uploadImageToStorage } from "@/lib/storage";
+import { safeGetStorageArray, safeSetStorageJSON } from "@/lib/localStorage";
 import {
   Sparkles,
   ExternalLink,
@@ -49,21 +50,24 @@ export default function AdminCollectionsPage() {
 
   // Load from localStorage on mount
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("ramya_collections");
-      if (stored) {
-        setCollections(JSON.parse(stored));
-      }
-    } catch {}
+    const stored = safeGetStorageArray<Collection>("ramya_collections", (item) =>
+      item && typeof item === "object" && typeof (item as Collection).id === "string"
+        ? (item as Collection)
+        : null
+    );
+    if (stored.length > 0) {
+      setCollections(stored);
+    }
     setIsLoaded(true);
   }, []);
 
   const saveToStorage = (updated: Collection[]) => {
     setCollections(updated);
-    try {
-      localStorage.setItem("ramya_collections", JSON.stringify(updated));
-      window.dispatchEvent(new Event("storage"));
-    } catch {}
+    if (safeSetStorageJSON("ramya_collections", updated) && typeof window !== "undefined") {
+      try {
+        window.dispatchEvent(new Event("storage"));
+      } catch {}
+    }
   };
 
   const openCreateModal = () => {

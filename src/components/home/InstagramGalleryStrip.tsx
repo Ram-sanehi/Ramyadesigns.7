@@ -6,6 +6,7 @@ import { INSTAGRAM_POSTS } from "@/lib/data";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { Instagram, Send, Sparkles } from "lucide-react";
+import { SOCIAL_LINKS } from "@/config/social";
 
 export const InstagramGalleryStrip: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -43,7 +44,7 @@ export const InstagramGalleryStrip: React.FC = () => {
           <span>Follow Us on Instagram</span>
         </div>
         <h3 className="font-serif text-2xl sm:text-3xl font-normal text-charcoal-900">
-          @ramyadesigns_7
+          {SOCIAL_LINKS.instagram.handle}
         </h3>
         <p className="font-sans text-xs sm:text-sm text-charcoal-500 font-light mt-1">
           Real photos and videos of our dresses, tailoring, and styling tips from Ramya Designs Studio.
@@ -55,7 +56,7 @@ export const InstagramGalleryStrip: React.FC = () => {
         {INSTAGRAM_POSTS.map((post) => (
           <a
             key={post.id}
-            href="https://www.instagram.com/ramyadesigns_7?cplk=ZnM1czhub2x2ZW9u"
+            href={SOCIAL_LINKS.instagram.url}
             target="_blank"
             rel="noopener noreferrer"
             className="group relative aspect-square w-full rounded-xl overflow-hidden bg-tulip-100 shadow-xs block"

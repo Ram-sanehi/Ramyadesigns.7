@@ -1,10 +1,60 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { UserProfile, Address, Order, OrderStatus, OrderTrackingEvent } from "@/types";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { ALL_PRODUCTS } from "@/lib/data";
+import {
+  safeGetSessionItem,
+  safeGetStorageArray,
+  safeGetStorageJSON,
+  safeParseJSON,
+  safeRemoveSessionItem,
+  safeRemoveStorageItem,
+  safeSetSessionItem,
+  safeSetStorageJSON,
+} from "@/lib/localStorage";
+
+function isValidUserProfile(raw: unknown): raw is UserProfile {
+  if (!raw || typeof raw !== "object") return false;
+  const record = raw as Record<string, unknown>;
+  return (
+    typeof record.id === "string" &&
+    record.id.trim() !== "" &&
+    typeof record.email === "string" &&
+    (record.role === "customer" || record.role === "admin")
+  );
+}
+
+function sanitizeAddress(raw: unknown): Address | null {
+  if (!raw || typeof raw !== "object") return null;
+  const record = raw as Record<string, unknown>;
+  if (
+    typeof record.id !== "string" ||
+    record.id.trim() === "" ||
+    typeof record.recipientName !== "string" ||
+    typeof record.addressLine1 !== "string" ||
+    typeof record.city !== "string"
+  ) {
+    return null;
+  }
+  return record as unknown as Address;
+}
+
+function sanitizeOrder(raw: unknown): Order | null {
+  if (!raw || typeof raw !== "object") return null;
+  const record = raw as Record<string, unknown>;
+  if (
+    typeof record.id !== "string" ||
+    typeof record.orderNumber !== "string" ||
+    !Array.isArray(record.items)
+  ) {
+    return null;
+  }
+  return record as unknown as Order;
+}
 
 const INITIAL_SEED_ORDERS: Order[] = [
   {
@@ -172,15 +222,17 @@ interface AuthContextType {
   addresses: Address[];
   orders: Order[];
   isLoading: boolean;
+  isGuestCheckout: boolean;
   isAuthModalOpen: boolean;
   returnUrlAfterAuth: string | null;
   openAuthModal: (returnUrl?: string) => void;
   closeAuthModal: () => void;
+  continueAsGuest: () => void;
   sendEmailOtp: (email: string) => Promise<{ success: boolean; message: string }>;
   verifyEmailOtp: (email: string, token: string) => Promise<{ success: boolean; message: string }>;
   sendPhoneOtp: (phone: string) => Promise<{ success: boolean; message: string }>;
   verifyPhoneOtp: (phone: string, token: string) => Promise<{ success: boolean; message: string }>;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: (returnUrl?: string) => Promise<void>;
   signOut: () => Promise<void>;
   updateProfile: (fullName: string, phone: string) => Promise<void>;
   saveAddress: (address: Omit<Address, "id" | "userId">) => Promise<Address>;
@@ -203,47 +255,131 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isGuestCheckout, setIsGuestCheckout] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [returnUrlAfterAuth, setReturnUrlAfterAuth] = useState<string | null>(null);
 
   const { mergeGuestCartWithUser, addItem, openCart } = useCart();
-  const { mergeGuestWishlistWithUser } = useWishlist();
+  const { mergeGuestWishlistWithUser, switchToGuestWishlist } = useWishlist();
+
+  // Helper to map Supabase user to UserProfile
+  const mapSupabaseUser = (authUser: any): UserProfile => ({
+    id: authUser.id,
+    email: authUser.email || "",
+    fullName:
+      authUser.user_metadata?.full_name ||
+      authUser.user_metadata?.name ||
+      authUser.user_metadata?.preferred_username ||
+      authUser.email?.split("@")[0] ||
+      "Valued Customer",
+    phone: authUser.phone || authUser.user_metadata?.phone || "",
+    role: (authUser.user_metadata?.role as "customer" | "admin") || "customer",
+  });
 
   // Load user session from Supabase or localStorage
   useEffect(() => {
+    let authSubscription: { unsubscribe: () => void } | null = null;
+
     const initAuth = async () => {
       try {
+        const storedGuest = safeGetSessionItem("ramya_guest_checkout") === "true";
+
         if (isSupabaseConfigured()) {
           const supabase = createClient();
-          const { data: { session } } = await supabase.auth.getSession();
+
+          // 1. Initial active session check
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
           if (session?.user) {
-            const profile: UserProfile = {
-              id: session.user.id,
-              email: session.user.email || "",
-              fullName: session.user.user_metadata?.full_name || session.user.user_metadata?.name || "",
-              phone: session.user.phone || session.user.user_metadata?.phone || "",
-              role: (session.user.user_metadata?.role as "customer" | "admin") || "customer",
-            };
+            const profile = mapSupabaseUser(session.user);
             setUser(profile);
+            setIsGuestCheckout(false);
+            safeRemoveSessionItem("ramya_guest_checkout");
+            safeSetStorageJSON("ramya_user", profile);
             await mergeGuestCartWithUser(profile.id);
-            await mergeGuestWishlistWithUser(profile.id);
+            await mergeGuestWishlistWithUser(
+              profile.id,
+              session.user.user_metadata?.wishlist
+            );
+          } else {
+            const storedUser = safeGetStorageJSON<UserProfile | null>(
+              "ramya_user",
+              null,
+              isValidUserProfile
+            );
+            if (storedUser) {
+              setUser(storedUser);
+              setIsGuestCheckout(false);
+              await mergeGuestCartWithUser(storedUser.id);
+              await mergeGuestWishlistWithUser(storedUser.id);
+            } else if (storedGuest) {
+              setIsGuestCheckout(true);
+            }
           }
+
+          const storedAddresses = safeGetStorageArray(
+            "ramya_addresses",
+            sanitizeAddress
+          );
+          if (storedAddresses.length > 0) {
+            setAddresses(storedAddresses);
+          }
+
+          // 2. Real-time auth state listener for Google OAuth callbacks and token refreshes
+          const {
+            data: { subscription },
+          } = supabase.auth.onAuthStateChange(async (event, currentSession) => {
+            if (currentSession?.user) {
+              const profile = mapSupabaseUser(currentSession.user);
+              setUser(profile);
+              setIsGuestCheckout(false);
+              safeRemoveSessionItem("ramya_guest_checkout");
+              safeSetStorageJSON("ramya_user", profile);
+              if (event !== "USER_UPDATED") {
+                await mergeGuestCartWithUser(profile.id);
+                await mergeGuestWishlistWithUser(
+                  profile.id,
+                  currentSession.user.user_metadata?.wishlist
+                );
+              }
+            } else if (event === "SIGNED_OUT") {
+              setUser(null);
+              setIsGuestCheckout(false);
+              safeRemoveSessionItem("ramya_guest_checkout");
+              safeRemoveStorageItem("ramya_user");
+              switchToGuestWishlist();
+            }
+          });
+          authSubscription = subscription;
         } else {
           // Graceful fallback for local development without live Supabase API key
-          const storedUser = localStorage.getItem("ramya_user");
+          const storedUser = safeGetStorageJSON<UserProfile | null>(
+            "ramya_user",
+            null,
+            isValidUserProfile
+          );
           if (storedUser) {
-            setUser(JSON.parse(storedUser));
+            setUser(storedUser);
+            setIsGuestCheckout(false);
+            await mergeGuestCartWithUser(storedUser.id);
+            await mergeGuestWishlistWithUser(storedUser.id);
+          } else if (storedGuest) {
+            setIsGuestCheckout(true);
           }
-          const storedAddresses = localStorage.getItem("ramya_addresses");
-          if (storedAddresses) {
-            setAddresses(JSON.parse(storedAddresses));
+          const storedAddresses = safeGetStorageArray(
+            "ramya_addresses",
+            sanitizeAddress
+          );
+          if (storedAddresses.length > 0) {
+            setAddresses(storedAddresses);
           }
-          const storedOrders = localStorage.getItem("ramya_orders");
-          if (storedOrders) {
-            setOrders(JSON.parse(storedOrders));
+          const storedOrders = safeGetStorageArray("ramya_orders", sanitizeOrder);
+          if (storedOrders.length > 0) {
+            setOrders(storedOrders);
           } else {
             setOrders(INITIAL_SEED_ORDERS);
-            localStorage.setItem("ramya_orders", JSON.stringify(INITIAL_SEED_ORDERS));
+            safeSetStorageJSON("ramya_orders", INITIAL_SEED_ORDERS);
           }
         }
       } catch (err) {
@@ -254,16 +390,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     };
 
     initAuth();
-  }, []);
+
+    return () => {
+      authSubscription?.unsubscribe();
+    };
+  }, [mergeGuestCartWithUser, mergeGuestWishlistWithUser, switchToGuestWishlist]);
 
   // Supabase Realtime channel subscription + cross-tab storage sync
   useEffect(() => {
     // 1. Cross-tab storage listener
     const handleStorage = (e: StorageEvent) => {
       if (e.key === "ramya_orders" && e.newValue) {
-        try {
-          setOrders(JSON.parse(e.newValue));
-        } catch {}
+        const parsed = safeParseJSON<unknown[]>(
+          e.newValue,
+          [],
+          (val): val is unknown[] => Array.isArray(val)
+        );
+        const valid = parsed
+          .map(sanitizeOrder)
+          .filter((o): o is Order => o !== null);
+        if (valid.length > 0) {
+          setOrders(valid);
+        }
       }
     };
     window.addEventListener("storage", handleStorage);
@@ -302,7 +450,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
                   }
                   return ord;
                 });
-                localStorage.setItem("ramya_orders", JSON.stringify(updated));
+                safeSetStorageJSON("ramya_orders", updated);
                 return updated;
               });
             }
@@ -320,28 +468,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, []);
 
-  const openAuthModal = (returnUrl?: string) => {
+  const openAuthModal = useCallback((returnUrl?: string) => {
     if (returnUrl) setReturnUrlAfterAuth(returnUrl);
     setIsAuthModalOpen(true);
-  };
+  }, []);
 
-  const closeAuthModal = () => {
+  const closeAuthModal = useCallback(() => {
     setIsAuthModalOpen(false);
     setReturnUrlAfterAuth(null);
-  };
+  }, []);
 
-  const completeLogin = async (profile: UserProfile) => {
+  const continueAsGuest = useCallback(() => {
+    setIsGuestCheckout(true);
+    safeSetSessionItem("ramya_guest_checkout", "true");
+    setIsAuthModalOpen(false);
+    setReturnUrlAfterAuth(null);
+  }, []);
+
+  const completeLogin = async (profile: UserProfile, remoteWishlist?: unknown) => {
     setUser(profile);
-    localStorage.setItem("ramya_user", JSON.stringify(profile));
+    setIsGuestCheckout(false);
+    safeRemoveSessionItem("ramya_guest_checkout");
+    safeSetStorageJSON("ramya_user", profile);
 
     // Seed sample address if user has none
-    const existing = localStorage.getItem("ramya_addresses");
-    if (!existing || JSON.parse(existing).length === 0) {
+    const existingAddresses = safeGetStorageArray("ramya_addresses", sanitizeAddress);
+    if (existingAddresses.length === 0) {
       const defaultAddr: Address = {
         id: "addr-1",
         userId: profile.id,
-        recipientName: profile.fullName || "Priya Sharma",
-        phone: profile.phone || "+91 98765 43210",
+        recipientName: profile.fullName || "Valued Customer",
+        phone: profile.phone || "",
         addressLine1: "42, Altamount Road, Cumballa Hill",
         addressLine2: "Apt 12B, Regency Towers",
         city: "Mumbai",
@@ -350,12 +507,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         isDefault: true,
       };
       setAddresses([defaultAddr]);
-      localStorage.setItem("ramya_addresses", JSON.stringify([defaultAddr]));
+      safeSetStorageJSON("ramya_addresses", [defaultAddr]);
     }
 
     // Seed sample order in history for luxury experience
-    const existingOrders = localStorage.getItem("ramya_orders");
-    if (!existingOrders || JSON.parse(existingOrders).length === 0) {
+    const existingOrders = safeGetStorageArray("ramya_orders", sanitizeOrder);
+    if (existingOrders.length === 0) {
       const sampleOrder: Order = {
         id: "ord-1",
         orderNumber: "RD-2026-1049",
@@ -394,12 +551,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
       };
       setOrders([sampleOrder]);
-      localStorage.setItem("ramya_orders", JSON.stringify([sampleOrder]));
+      safeSetStorageJSON("ramya_orders", [sampleOrder]);
     }
 
     // Automatically merge guest cart & wishlist
     await mergeGuestCartWithUser(profile.id);
-    await mergeGuestWishlistWithUser(profile.id);
+    await mergeGuestWishlistWithUser(profile.id, remoteWishlist);
   };
 
   const sendEmailOtp = async (email: string) => {
@@ -413,10 +570,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       return {
         success: true,
-        message: `A 6-digit access code has been sent to ${email}.`,
+        message: `A 6-digit login code has been sent to ${email}.`,
       };
     } catch (e: any) {
-      return { success: false, message: e.message || "Failed to send OTP code." };
+      return { success: false, message: e.message || "Failed to send OTP." };
     }
   };
 
@@ -438,28 +595,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
             phone: data.user.phone || "",
             role: "customer",
           };
-          await completeLogin(profile);
+          await completeLogin(profile, data.user.user_metadata?.wishlist);
           return { success: true, message: "Welcome to Ramya Designs." };
         }
       } else {
-        // Mock token verification (accepts standard "123456" or any 6-digit code)
+        // Mock OTP verification (accepts standard "123456" or any 6-digit OTP)
         if (token.trim().length === 6) {
+          const normalizedEmail = email.trim().toLowerCase();
+          const deterministicId = `user-${normalizedEmail.replace(/[^a-z0-9@._-]/g, "")}`;
           const profile: UserProfile = {
-            id: "user-" + Math.random().toString(36).substring(2, 9),
-            email: email.trim(),
-            fullName: email.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
+            id: deterministicId,
+            email: normalizedEmail,
+            fullName: email
+              .split("@")[0]
+              .replace(/[._]/g, " ")
+              .replace(/\b\w/g, (l) => l.toUpperCase()),
             phone: "+91 98765 43210",
             role: "customer",
           };
           await completeLogin(profile);
           return { success: true, message: "Welcome to Ramya Designs." };
         } else {
-          return { success: false, message: "Please enter a valid 6-digit verification code." };
+          return { success: false, message: "Please enter a valid 6-digit OTP." };
         }
       }
-      return { success: false, message: "Verification failed. Please retry." };
+      return { success: false, message: "OTP verification failed. Please retry." };
     } catch (e: any) {
-      return { success: false, message: e.message || "Invalid code." };
+      return { success: false, message: e.message || "Invalid OTP." };
     }
   };
 
@@ -474,76 +636,123 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       return {
         success: true,
-        message: `SMS verification code dispatched to ${phone}.`,
+        message: `A 6-digit OTP has been sent to ${phone}.`,
       };
     } catch (e: any) {
-      return { success: false, message: e.message || "Failed to send SMS." };
+      return { success: false, message: e.message || "Failed to send OTP." };
     }
   };
 
   const verifyPhoneOtp = async (phone: string, token: string) => {
     try {
-      if (token.trim().length === 6) {
-        const profile: UserProfile = {
-          id: "user-phone-" + Math.random().toString(36).substring(2, 9),
-          email: `${phone.replace(/\D/g, "")}@phone.ramyadesigns.com`,
+      if (isSupabaseConfigured()) {
+        const supabase = createClient();
+        const { data, error } = await supabase.auth.verifyOtp({
           phone: phone.trim(),
-          fullName: "Valued Customer",
-          role: "customer",
-        };
-        await completeLogin(profile);
-        return { success: true, message: "Phone verified successfully." };
+          token: token.trim(),
+          type: "sms",
+        });
+        if (error) return { success: false, message: error.message };
+        if (data.user) {
+          const profile: UserProfile = {
+            id: data.user.id,
+            email:
+              data.user.email ||
+              `${phone.replace(/\D/g, "")}@phone.ramyadesigns.com`,
+            fullName: data.user.user_metadata?.full_name || "Valued Customer",
+            phone: data.user.phone || phone.trim(),
+            role: "customer",
+          };
+          await completeLogin(profile, data.user.user_metadata?.wishlist);
+          return { success: true, message: "Welcome to Ramya Designs." };
+        }
+        return { success: false, message: "OTP verification failed. Please retry." };
+      } else {
+        if (token.trim().length === 6) {
+          const digits = phone.replace(/\D/g, "");
+          const profile: UserProfile = {
+            id: `user-phone-${digits}`,
+            email: `${digits}@phone.ramyadesigns.com`,
+            phone: phone.trim(),
+            fullName: "Valued Customer",
+            role: "customer",
+          };
+          await completeLogin(profile);
+          return { success: true, message: "Phone verified successfully." };
+        }
+        return { success: false, message: "Please enter a valid 6-digit OTP." };
       }
-      return { success: false, message: "Please enter the 6-digit SMS code." };
     } catch (e: any) {
-      return { success: false, message: e.message || "Verification failed." };
+      return { success: false, message: e.message || "OTP verification failed." };
     }
   };
 
-  const signInWithGoogle = async () => {
-    if (isSupabaseConfigured()) {
-      const supabase = createClient();
-      await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/account`,
+  const signInWithGoogle = async (returnUrl?: string) => {
+    if (!isSupabaseConfigured()) {
+      throw new Error(
+        "Supabase and Google OAuth are not configured yet. Please configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local and enable Google in your Supabase Dashboard."
+      );
+    }
+
+    const supabase = createClient();
+    const targetUrl = returnUrl || returnUrlAfterAuth || "/account";
+    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(targetUrl)}`;
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo,
+        queryParams: {
+          access_type: "offline",
+          prompt: "select_account",
         },
-      });
-    } else {
-      // Mock Google Login
-      const profile: UserProfile = {
-        id: "google-usr-" + Math.random().toString(36).substring(2, 9),
-        email: "priya.sharma@example.com",
-        fullName: "Priya Sharma",
-        phone: "+91 98765 43210",
-        role: "customer",
-      };
-      await completeLogin(profile);
+      },
+    });
+
+    if (error) {
+      throw new Error(error.message || "Failed to initiate Google sign in.");
+    }
+
+    if (data?.url) {
+      window.location.href = data.url;
     }
   };
 
   const signOut = async () => {
-    if (isSupabaseConfigured()) {
-      const supabase = createClient();
-      await supabase.auth.signOut();
+    try {
+      if (isSupabaseConfigured()) {
+        const supabase = createClient();
+        await supabase.auth.signOut();
+      }
+    } catch (err) {
+      console.error("Sign out error", err);
+    } finally {
+      setUser(null);
+      setIsGuestCheckout(false);
+      safeRemoveSessionItem("ramya_guest_checkout");
+      safeRemoveStorageItem("ramya_user");
+      switchToGuestWishlist();
     }
-    setUser(null);
-    localStorage.removeItem("ramya_user");
   };
 
   const updateProfile = async (fullName: string, phone: string) => {
     if (!user) return;
     const updated: UserProfile = { ...user, fullName, phone };
     setUser(updated);
-    localStorage.setItem("ramya_user", JSON.stringify(updated));
+    safeSetStorageJSON("ramya_user", updated);
   };
 
   const saveAddress = async (newAddr: Omit<Address, "id" | "userId">): Promise<Address> => {
-    if (!user) throw new Error("User must be logged in to save address");
+    const isGuestSession =
+      isGuestCheckout ||
+      safeGetSessionItem("ramya_guest_checkout") === "true";
+    if (!user && !isGuestSession) {
+      throw new Error("User must be logged in to save address");
+    }
     const address: Address = {
       ...newAddr,
       id: "addr-" + Date.now(),
-      userId: user.id,
+      userId: user?.id || "guest",
     };
 
     setAddresses((prev) => {
@@ -552,7 +761,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         updated = updated.map((a) => ({ ...a, isDefault: false }));
       }
       updated.push(address);
-      localStorage.setItem("ramya_addresses", JSON.stringify(updated));
+      safeSetStorageJSON("ramya_addresses", updated);
       return updated;
     });
 
@@ -562,7 +771,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const deleteAddress = async (id: string) => {
     setAddresses((prev) => {
       const updated = prev.filter((a) => a.id !== id);
-      localStorage.setItem("ramya_addresses", JSON.stringify(updated));
+      safeSetStorageJSON("ramya_addresses", updated);
       return updated;
     });
   };
@@ -573,7 +782,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         ...a,
         isDefault: a.id === id,
       }));
-      localStorage.setItem("ramya_addresses", JSON.stringify(updated));
+      safeSetStorageJSON("ramya_addresses", updated);
       return updated;
     });
   };
@@ -581,7 +790,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const recordOrder = (order: Order) => {
     setOrders((prev) => {
       const updated = [order, ...prev.filter((o) => o.orderNumber !== order.orderNumber)];
-      localStorage.setItem("ramya_orders", JSON.stringify(updated));
+      safeSetStorageJSON("ramya_orders", updated);
       return updated;
     });
   };
@@ -631,7 +840,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         }
         return ord;
       });
-      localStorage.setItem("ramya_orders", JSON.stringify(updated));
+      safeSetStorageJSON("ramya_orders", updated);
       return updated;
     });
 
@@ -686,7 +895,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         }
         return ord;
       });
-      localStorage.setItem("ramya_orders", JSON.stringify(updated));
+      safeSetStorageJSON("ramya_orders", updated);
       return updated;
     });
     return success;
@@ -723,7 +932,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         }
         return ord;
       });
-      localStorage.setItem("ramya_orders", JSON.stringify(updated));
+      safeSetStorageJSON("ramya_orders", updated);
       return updated;
     });
     return success;
@@ -738,12 +947,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     if (!target || target.items.length === 0) return { success: false, itemCount: 0 };
 
     for (const it of target.items) {
+      const product = ALL_PRODUCTS.find((p) => p.id === it.productId);
       addItem({
         productId: it.productId,
         productName: it.productName,
         slug: it.slug,
         image: it.image,
         size: it.size,
+        color: it.color || product?.colors?.[0]?.name,
         priceInr: it.unitPriceInr,
         quantity: it.quantity,
         customMeasurements: it.customMeasurements,
@@ -767,10 +978,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         addresses,
         orders,
         isLoading,
+        isGuestCheckout,
         isAuthModalOpen,
         returnUrlAfterAuth,
         openAuthModal,
         closeAuthModal,
+        continueAsGuest,
         sendEmailOtp,
         verifyEmailOtp,
         sendPhoneOtp,

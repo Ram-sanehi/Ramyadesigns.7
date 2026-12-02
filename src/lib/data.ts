@@ -1,4 +1,5 @@
 import { Collection, Product, ColorSwatch, AccessoryItem } from "@/types";
+import { IMAGES } from "@/constants/images";
 
 export interface HeroSlide {
   id: string;
@@ -29,7 +30,7 @@ export interface Testimonial {
   role: string;
   location: string;
   dressName: string;
-  avatar: string;
+  avatar?: string;
   dressImage: string;
 }
 
@@ -129,7 +130,7 @@ export const RAW_COLLECTIONS: Omit<Collection, "itemCount">[] = [
     bannerImageUrl: "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1600&q=85",
     lookbookImages: [
       "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=80",
-      "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1000&q=80",
+      IMAGES.products.blushDahliaOrganzaGown,
     ],
     isFeatured: true,
     displayOrder: 4,
@@ -253,7 +254,7 @@ export const ALL_PRODUCTS: Product[] = [
     images: [
       {
         id: "img-3a",
-        imageUrl: "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=85",
+        imageUrl: IMAGES.products.blushDahliaOrganzaGown,
         altText: "Blush Dahlia Organza Gown Front",
         displayOrder: 1,
         isPrimary: true,
@@ -538,10 +539,11 @@ export const ACCESSORIES_COMPLETE_LOOK = PAIRS_WELL_WITH_ACCESSORIES;
 
 /**
  * Returns only accessories that genuinely match the dress colour family.
- * If no matching accessory is available with a valid product-only photo, returns an empty list.
+ * Prioritizes explicit dress-slug pairings first and caps at `limit` (default 4)
+ * so the 4-column / 2-column accessory grid renders even rows.
  */
-export function getMatchingAccessories(dress: Product): AccessoryItem[] {
-  if (!dress) return [];
+export function getMatchingAccessories(dress: Product, limit = 4): AccessoryItem[] {
+  if (!dress || limit <= 0) return [];
 
   // 1. Gather all color keywords for the dress
   const colorKeywords = new Set<string>();
@@ -574,18 +576,47 @@ export function getMatchingAccessories(dress: Product): AccessoryItem[] {
     colorKeywords.add("deep rose");
   }
 
-  // 2. Filter accessories that match color family or dress slug
-  const matched = PAIRS_WELL_WITH_ACCESSORIES.filter((acc) => {
-    // Check if explicitly assigned to this dress
+  // 2. Filter accessories that match dress slug or color family, keeping curated slug matches first
+  const slugMatched: AccessoryItem[] = [];
+  const colorMatched: AccessoryItem[] = [];
+
+  for (const acc of PAIRS_WELL_WITH_ACCESSORIES) {
     if (acc.matchingDressSlugs?.includes(dress.slug)) {
-      return true;
+      slugMatched.push(acc);
+    } else if (acc.colorFamilies.some((cf) => colorKeywords.has(cf.toLowerCase()))) {
+      colorMatched.push(acc);
     }
+  }
 
-    // Check color family intersection
-    return acc.colorFamilies.some((cf) => colorKeywords.has(cf.toLowerCase()));
-  });
+  return [...slugMatched, ...colorMatched].slice(0, limit);
+}
 
-  return matched;
+/**
+ * Returns related dresses prioritizing items from the same collection first,
+ * then filling remaining slots with other published catalog dresses.
+ */
+export function getRelatedProducts(
+  dress: Product,
+  catalog: Product[] = ALL_PRODUCTS,
+  limit = 4
+): Product[] {
+  if (!dress || limit <= 0) return [];
+
+  const candidates = catalog.filter(
+    (p) => p.id !== dress.id && p.isPublished !== false
+  );
+
+  const sameCollection = candidates.filter(
+    (p) =>
+      (dress.collectionId && p.collectionId === dress.collectionId) ||
+      (dress.collectionName &&
+        p.collectionName?.toLowerCase() === dress.collectionName.toLowerCase())
+  );
+
+  const sameCollectionIds = new Set(sameCollection.map((p) => p.id));
+  const otherCollections = candidates.filter((p) => !sameCollectionIds.has(p.id));
+
+  return [...sameCollection, ...otherCollections].slice(0, limit);
 }
 
 export const PORTFOLIO_WORKS: PortfolioItem[] = [
@@ -646,7 +677,6 @@ export const TESTIMONIALS: Testimonial[] = [
     role: "Bride & Architect",
     location: "New Delhi",
     dressName: "Custom Noor Velvet Dress",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
     dressImage: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80",
   },
   {
@@ -656,7 +686,6 @@ export const TESTIMONIALS: Testimonial[] = [
     role: "Art Curator",
     location: "Mumbai",
     dressName: "Gulmohar Reverie Gown",
-    avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
     dressImage: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=800&q=80",
   },
   {
@@ -666,7 +695,6 @@ export const TESTIMONIALS: Testimonial[] = [
     role: "Creative Director",
     location: "Bengaluru",
     dressName: "Chandni Pearl Column Dress",
-    avatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80",
     dressImage: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=80",
   },
 ];
@@ -674,7 +702,7 @@ export const TESTIMONIALS: Testimonial[] = [
 export const INSTAGRAM_POSTS = [
   {
     id: "ig-1",
-    image: "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=600&q=80",
+    image: IMAGES.studio.tailoringDetail,
     caption: "Studio moments: hand-finishing rose petal embroideries. #RamyaDesigns #HandmadeDress",
   },
   {

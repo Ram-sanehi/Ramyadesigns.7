@@ -7,19 +7,51 @@ import { Drawer } from "@/components/ui/Drawer";
 import { Button } from "@/components/ui/Button";
 import { EmptyBagIllustration } from "@/components/ui/AtelierIllustrations";
 import { useCart } from "@/context/CartContext";
+import { ALL_PRODUCTS, PAIRS_WELL_WITH_ACCESSORIES } from "@/lib/data";
 import { formatINR } from "@/lib/utils";
-import { DressSize } from "@/types";
+import { CartItem, DressSize } from "@/types";
 import {
   Trash2,
   Plus,
   Minus,
-  ShoppingBag,
   ArrowRight,
   Tag,
   AlertTriangle,
+  Truck,
   X,
-  Check,
 } from "lucide-react";
+
+function resolveItemColor(item: CartItem): { name: string; hex?: string } | null {
+  const matchedProduct = ALL_PRODUCTS.find(
+    (p) => p.id === item.productId || p.slug === item.slug
+  );
+
+  if (item.color) {
+    const matchedSwatch = matchedProduct?.colors?.find(
+      (c) => c.name.toLowerCase() === item.color?.toLowerCase()
+    );
+    return { name: item.color, hex: matchedSwatch?.hex };
+  }
+
+  if (matchedProduct?.colors?.[0]) {
+    return {
+      name: matchedProduct.colors[0].name,
+      hex: matchedProduct.colors[0].hex,
+    };
+  }
+
+  const matchedAccessory = PAIRS_WELL_WITH_ACCESSORIES.find(
+    (a) => a.id === item.productId
+  );
+  if (matchedAccessory?.colorFamilies?.[0]) {
+    const formatted = matchedAccessory.colorFamilies[0].replace(/\b\w/g, (c) =>
+      c.toUpperCase()
+    );
+    return { name: formatted };
+  }
+
+  return null;
+}
 
 export const CartDrawer: React.FC = () => {
   const {
@@ -28,7 +60,6 @@ export const CartDrawer: React.FC = () => {
     items,
     itemCount,
     subtotalInr,
-    shippingFeeInr,
     discountInr,
     finalTotalInr,
     appliedCoupon,
@@ -49,12 +80,6 @@ export const CartDrawer: React.FC = () => {
     { productName: string; size: string; requested: number; available: number }[]
   >([]);
 
-  const FREE_SHIPPING_THRESHOLD = 15000;
-  const progressToFreeShipping = Math.min(
-    100,
-    (subtotalInr / FREE_SHIPPING_THRESHOLD) * 100
-  );
-  const remainingForFreeShipping = FREE_SHIPPING_THRESHOLD - subtotalInr;
   const SIZES: DressSize[] = ["XS", "S", "M", "L", "XL", "Custom"];
 
   const handleApplyCoupon = (e: React.FormEvent) => {
@@ -83,7 +108,7 @@ export const CartDrawer: React.FC = () => {
       title="Your Shopping Bag"
       subtitle={
         itemCount > 0
-          ? `${itemCount} handcrafted dress${itemCount > 1 ? "es" : ""}`
+          ? `${itemCount} handcrafted item${itemCount > 1 ? "s" : ""}`
           : "Your bag is currently empty"
       }
       footer={
@@ -104,11 +129,11 @@ export const CartDrawer: React.FC = () => {
               </div>
             )}
 
-            {/* Price Calculations */}
+            {/* Price Calculations & Delivery Line */}
             <div className="flex flex-col gap-1.5 text-xs font-sans text-charcoal-700">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span className="font-medium text-charcoal-900">
+              <div className="flex items-baseline justify-between">
+                <span className="text-sm font-semibold text-charcoal-900">Subtotal</span>
+                <span className="font-serif text-xl font-bold text-charcoal-900">
                   {formatINR(subtotalInr)}
                 </span>
               </div>
@@ -120,83 +145,59 @@ export const CartDrawer: React.FC = () => {
                 </div>
               )}
 
-              <div className="flex justify-between">
-                <span>Shipping</span>
-                <span className="font-medium text-charcoal-900">
-                  {shippingFeeInr === 0 ? (
-                    <span className="text-emerald-700 font-semibold">
-                      Free Delivery
-                    </span>
-                  ) : (
-                    formatINR(shippingFeeInr)
-                  )}
-                </span>
-              </div>
+              {discountInr > 0 && (
+                <div className="flex items-baseline justify-between pt-1 border-t border-tulip-200/70">
+                  <span className="font-semibold text-charcoal-900">Estimated Total</span>
+                  <span className="font-serif text-lg font-bold text-charcoal-900">
+                    {formatINR(finalTotalInr)}
+                  </span>
+                </div>
+              )}
 
-              <div className="flex justify-between pt-2 border-t border-tulip-200/80 text-sm">
-                <span className="font-semibold text-charcoal-900">Estimated Total</span>
-                <span className="font-serif text-xl font-bold text-charcoal-900">
-                  {formatINR(finalTotalInr)}
-                </span>
+              <div className="flex items-center gap-1.5 text-emerald-700 font-medium pt-0.5">
+                <Truck className="w-3.5 h-3.5 shrink-0" />
+                <span>Free delivery across India</span>
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex gap-2.5 mt-1">
-              <Link href="/cart" onClick={closeCart} className="flex-1">
-                <Button variant="secondary" className="w-full">
-                  View Full Bag
-                </Button>
-              </Link>
-              <Link
-                href="/checkout"
-                onClick={handleCheckoutClick}
-                className="flex-1"
+            {/* Full-Width Primary Checkout Button */}
+            <Link
+              href="/checkout"
+              onClick={handleCheckoutClick}
+              className="block w-full"
+            >
+              <Button
+                variant="primary"
+                size="lg"
+                className="w-full justify-center shadow-elevated"
+                rightIcon={<ArrowRight className="w-4 h-4" />}
               >
-                <Button
-                  variant="primary"
-                  className="w-full"
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
-                >
-                  Checkout
-                </Button>
-              </Link>
-            </div>
+                Checkout
+              </Button>
+            </Link>
 
-            {/* WhatsApp Assistance */}
-            <div className="text-center pt-1">
+            {/* Secondary Bag & Assistance Links */}
+            <div className="flex items-center justify-between gap-3 pt-0.5">
+              <Link
+                href="/cart"
+                onClick={closeCart}
+                className="text-xs font-sans font-medium text-charcoal-700 hover:text-rose-600 underline underline-offset-4 transition-colors"
+              >
+                View Full Bag
+              </Link>
               <a
                 href="https://wa.me/919214517402?text=Hello%20Ramya%20Designs%20Studio!%20I'm%20reviewing%20my%20bag%20and%20had%20a%20question%20before%20placing%20my%20order."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-rose-600 hover:text-rose-700 font-sans inline-flex items-center gap-1.5"
+                className="text-xs text-rose-600 hover:text-rose-700 font-sans inline-flex items-center gap-1"
               >
-                <span>Need help with your order? Chat on WhatsApp</span>
+                <span>Need help? Chat on WhatsApp</span>
               </a>
             </div>
           </div>
         ) : null
       }
     >
-      {/* Free Shipping Progress Indicator */}
-      {items.length > 0 && (
-        <div className="mb-6 p-3.5 bg-tulip-100/60 rounded-xl border border-tulip-200/80">
-          <div className="flex items-center justify-between text-xs font-sans text-charcoal-800 mb-1.5 font-medium">
-            <span>
-              {remainingForFreeShipping <= 0
-                ? "✨ Free Express Delivery Unlocked!"
-                : `Add ${formatINR(remainingForFreeShipping)} more for Free Shipping`}
-            </span>
-          </div>
-          <div className="w-full h-1.5 bg-rose-200/50 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-rose-500 rounded-full transition-all duration-500"
-              style={{ width: `${progressToFreeShipping}%` }}
-            />
-          </div>
-        </div>
-      )}
-
       {/* Cart Items List */}
       {items.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -209,110 +210,158 @@ export const CartDrawer: React.FC = () => {
           <p className="font-sans text-xs text-charcoal-500 max-w-xs mb-6 font-light leading-relaxed">
             Find your favorite handcrafted dress for your next wedding, festival, or celebration.
           </p>
-          <div className="flex flex-col gap-2 w-full max-w-xs">
-            <Link href="/shop" onClick={closeCart} className="w-full">
-              <Button variant="primary" size="sm" className="w-full">
-                Explore Boutique Shop
+          <div className="flex flex-col items-center gap-2.5 w-full sm:w-auto">
+            <Link href="/shop" onClick={closeCart} className="w-full sm:w-auto">
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+              >
+                Explore Shop
               </Button>
             </Link>
-            <Link href="/shop?category=Bridal" onClick={closeCart} className="w-full">
-              <Button variant="secondary" size="sm" className="w-full">
-                View Bridal & Festive
+            <Link
+              href="/shop?category=bridal-festive"
+              onClick={closeCart}
+              className="w-full sm:w-auto"
+            >
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+              >
+                Browse Bridal &amp; Festive
               </Button>
             </Link>
           </div>
         </div>
       ) : (
         <div className="flex flex-col divide-y divide-tulip-100/80">
-          {items.map((item) => (
-            <div key={item.id} className="py-4 first:pt-0 last:pb-0 flex gap-4">
-              {/* Product Thumbnail */}
-              <div className="relative w-20 h-28 rounded-xl overflow-hidden bg-tulip-100/50 shrink-0 border border-tulip-200/50">
-                <Image
-                  src={item.image}
-                  alt={item.productName}
-                  fill
-                  className="object-cover object-top"
-                  sizes="80px"
-                />
-              </div>
+          {items.map((item) => {
+            const resolvedColor = resolveItemColor(item);
+            return (
+              <div key={item.id} className="py-4 first:pt-0 last:pb-0 flex gap-4">
+                {/* Product Thumbnail */}
+                <Link
+                  href={`/product/${item.slug}`}
+                  onClick={closeCart}
+                  className="relative aspect-[4/5] w-20 rounded-xl overflow-hidden bg-[#FFF8F8] shrink-0 border border-tulip-200/50"
+                >
+                  <Image
+                    src={item.image}
+                    alt={item.productName}
+                    fill
+                    className="object-cover object-top"
+                    sizes="80px"
+                  />
+                </Link>
 
-              {/* Product Info */}
-              <div className="flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <Link
-                      href={`/product/${item.slug}`}
-                      onClick={closeCart}
-                      className="font-serif text-base font-normal text-charcoal-900 hover:text-rose-600 transition-colors line-clamp-1"
-                    >
-                      {item.productName}
-                    </Link>
-                    <button
-                      onClick={() => removeItem(item.id)}
-                      className="text-charcoal-400 hover:text-red-500 transition-colors p-0.5"
-                      aria-label="Remove item"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                {/* Product Info */}
+                <div className="flex-1 flex flex-col justify-between min-w-0">
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <Link
+                        href={`/product/${item.slug}`}
+                        onClick={closeCart}
+                        className="font-serif text-base font-normal text-charcoal-900 hover:text-rose-600 transition-colors line-clamp-1"
+                      >
+                        {item.productName}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.id)}
+                        className="text-charcoal-400 hover:text-red-500 transition-colors p-0.5 shrink-0"
+                        aria-label={`Remove ${item.productName}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    {/* Size & Color Metadata */}
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-1.5">
+                      <div className="flex items-center gap-1.5">
+                        <label
+                          htmlFor={`drawer-size-${item.id}`}
+                          className="text-xs font-sans text-charcoal-500"
+                        >
+                          Size:
+                        </label>
+                        <select
+                          id={`drawer-size-${item.id}`}
+                          aria-label={`Size for ${item.productName}`}
+                          value={item.size}
+                          onChange={(e) =>
+                            updateItemSize(item.id, e.target.value as DressSize)
+                          }
+                          className="text-xs font-sans font-medium text-charcoal-800 bg-white border border-rose-200 rounded-md px-2 py-0.5 focus:outline-none focus:border-rose-500"
+                        >
+                          {SIZES.map((sz) => (
+                            <option key={sz} value={sz}>
+                              {sz}
+                            </option>
+                          ))}
+                        </select>
+
+                        {item.size === "Custom" && (
+                          <span className="text-[10px] font-sans text-rose-600 font-semibold uppercase tracking-wider">
+                            Bespoke
+                          </span>
+                        )}
+                      </div>
+
+                      {resolvedColor && (
+                        <div className="flex items-center gap-1.5 text-xs font-sans text-charcoal-500">
+                          <span>Color:</span>
+                          {resolvedColor.hex && (
+                            <span
+                              className="w-3 h-3 rounded-full border border-black/15 inline-block shrink-0"
+                              style={{ backgroundColor: resolvedColor.hex }}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="font-medium text-charcoal-800">
+                            {resolvedColor.name}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Size Selector in Drawer */}
-                  <div className="flex items-center gap-2 mt-1.5">
-                    <span className="text-xs font-sans text-charcoal-500">
-                      Size:
-                    </span>
-                    <select
-                      value={item.size}
-                      onChange={(e) =>
-                        updateItemSize(item.id, e.target.value as DressSize)
-                      }
-                      className="text-xs font-sans font-medium text-charcoal-800 bg-white border border-rose-200 rounded-md px-2 py-0.5 focus:outline-none focus:border-rose-500"
-                    >
-                      {SIZES.map((sz) => (
-                        <option key={sz} value={sz}>
-                          {sz}
-                        </option>
-                      ))}
-                    </select>
-
-                    {item.size === "Custom" && (
-                      <span className="text-[10px] font-sans text-rose-600 font-semibold uppercase tracking-wider">
-                        Bespoke
+                  {/* Quantity Controls & Price */}
+                  <div className="flex items-center justify-between mt-3">
+                    <div className="flex items-center border border-rose-200/90 rounded-md bg-white">
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        className="p-1.5 text-charcoal-600 hover:text-rose-600 hover:bg-tulip-50 transition-colors"
+                        aria-label={`Decrease quantity of ${item.productName}`}
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span
+                        aria-label="Quantity"
+                        className="px-3 text-xs font-sans font-medium text-charcoal-900"
+                      >
+                        {item.quantity}
                       </span>
-                    )}
-                  </div>
-                </div>
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        className="p-1.5 text-charcoal-600 hover:text-rose-600 hover:bg-tulip-50 transition-colors"
+                        aria-label={`Increase quantity of ${item.productName}`}
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
 
-                {/* Price & Quantity Controls */}
-                <div className="flex items-center justify-between mt-3">
-                  <div className="flex items-center border border-rose-200/90 rounded-md bg-white">
-                    <button
-                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                      className="p-1.5 text-charcoal-600 hover:text-rose-600 hover:bg-tulip-50 transition-colors"
-                      aria-label="Decrease quantity"
-                    >
-                      <Minus className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="px-3 text-xs font-sans font-medium text-charcoal-900">
-                      {item.quantity}
+                    <span className="font-serif text-base font-normal text-charcoal-900">
+                      {formatINR(item.priceInr * item.quantity)}
                     </span>
-                    <button
-                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                      className="p-1.5 text-charcoal-600 hover:text-rose-600 hover:bg-tulip-50 transition-colors"
-                      aria-label="Increase quantity"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
                   </div>
-
-                  <span className="font-serif text-base font-normal text-charcoal-900">
-                    {formatINR(item.priceInr * item.quantity)}
-                  </span>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {/* Coupon Code Strip */}
           <div className="pt-5 mt-4">
@@ -330,6 +379,7 @@ export const CartDrawer: React.FC = () => {
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={removeCoupon}
                   className="p-1 text-charcoal-400 hover:text-charcoal-700"
                   aria-label="Remove coupon"
@@ -343,6 +393,7 @@ export const CartDrawer: React.FC = () => {
                   <Tag className="w-3.5 h-3.5 absolute left-3 top-3 text-charcoal-400" />
                   <input
                     type="text"
+                    aria-label="Coupon code"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
                     placeholder="Coupon code (e.g. RAMYA10)"

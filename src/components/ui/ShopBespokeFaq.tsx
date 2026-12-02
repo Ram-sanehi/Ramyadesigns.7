@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ChevronDown, HelpCircle } from "lucide-react";
+import { ALTERATIONS_COPY } from "@/config/content";
 
 export const SHOP_BESPOKE_FAQS = [
   {
@@ -10,7 +11,7 @@ export const SHOP_BESPOKE_FAQS = [
   },
   {
     q: "What is your return policy for made-to-order items?",
-    a: "Made-to-order dresses are non-refundable as they are custom-stitched to your specifications, but we provide 1 complimentary alteration within 7 days with doorstep pickup.",
+    a: `Made-to-order dresses are non-refundable as they are custom-stitched to your specifications. ${ALTERATIONS_COPY}`,
   },
   {
     q: "How can I get sizing help?",

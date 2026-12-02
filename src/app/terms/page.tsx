@@ -3,12 +3,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
+import { IMAGES } from "@/constants/images";
+import { ALTERATIONS_COPY, CONTENT_CONFIG } from "@/config/content";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions | Ramya Designs",
+export const metadata: Metadata = createPageMetadata({
+  title: "Terms & Conditions",
   description:
     "Terms of service, bespoke order agreements, made-to-measure policies, and intellectual property terms for Ramya Designs.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
@@ -37,7 +41,7 @@ export default function TermsPage() {
         {/* Editorial Photo Banner */}
         <div className="relative h-60 sm:h-72 w-full rounded-3xl overflow-hidden border border-tulip-200 shadow-soft mb-8">
           <Image
-            src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1200&q=85"
+            src={IMAGES.studio.tailoringDetail}
             alt="Studio Craftsmanship Agreement and Terms"
             fill
             priority
@@ -103,7 +107,7 @@ export default function TermsPage() {
               5. Alterations Guarantee
             </h2>
             <p>
-              We stand behind the fit of every dress. Within 7 days of delivery, made-to-order garments are eligible for one complimentary round of bespoke alteration at our Mumbai workshop.
+              We stand behind the fit of every dress with {ALTERATIONS_COPY} Within {CONTENT_CONFIG.policies.alterationsWindowDays} days of delivery, made-to-order garments are eligible for fit adjustments at our Mumbai workshop.
             </p>
           </section>
 

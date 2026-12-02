@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
+import { safeGetStorageArray, safeSetStorageJSON } from "@/lib/localStorage";
 import {
   Ticket,
   Plus,
@@ -103,23 +104,26 @@ export default function AdminCouponsPage() {
 
   // Load from localStorage on mount
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("ramya_admin_coupons");
-      if (stored) {
-        setCoupons(JSON.parse(stored));
-      } else {
-        localStorage.setItem("ramya_admin_coupons", JSON.stringify(INITIAL_COUPONS));
-      }
-    } catch {}
+    const stored = safeGetStorageArray<Coupon>("ramya_admin_coupons", (item) =>
+      item && typeof item === "object" && typeof (item as Coupon).code === "string"
+        ? (item as Coupon)
+        : null
+    );
+    if (stored.length > 0) {
+      setCoupons(stored);
+    } else {
+      safeSetStorageJSON("ramya_admin_coupons", INITIAL_COUPONS);
+    }
     setIsLoaded(true);
   }, []);
 
   const saveToStorage = (updated: Coupon[]) => {
     setCoupons(updated);
-    try {
-      localStorage.setItem("ramya_admin_coupons", JSON.stringify(updated));
-      window.dispatchEvent(new Event("storage"));
-    } catch {}
+    if (safeSetStorageJSON("ramya_admin_coupons", updated) && typeof window !== "undefined") {
+      try {
+        window.dispatchEvent(new Event("storage"));
+      } catch {}
+    }
   };
 
   const handleOpenCreateModal = () => {

@@ -84,7 +84,7 @@ export const PortfolioMasonry: React.FC = () => {
             size="lg"
             rightIcon={<ArrowRight className="w-4 h-4" />}
           >
-            Explore Full Boutique Shop & Gallery
+            Explore Full Shop &amp; Gallery
           </Button>
         </Link>
       </FadeIn>

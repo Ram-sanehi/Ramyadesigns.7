@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { uploadImageToStorage } from "@/lib/storage";
+import { safeGetStorageArray, safeSetStorageJSON } from "@/lib/localStorage";
 import { ShopBespokeFaq } from "@/components/ui/ShopBespokeFaq";
 import {
   Sparkles,
@@ -25,6 +26,15 @@ import {
   Layers,
 } from "lucide-react";
 
+import { IMAGES } from "@/constants/images";
+import { BESPOKE_PROCESS_COPY } from "@/config/content";
+
+const BESPOKE_STEP_ICONS = {
+  idea: MessageCircle,
+  measure: Ruler,
+  delivery: Package,
+} as const;
+
 type OccasionOption = "Bridal" | "Party Wear" | "Festive" | "Other";
 type BudgetOption = "₹10,000-₹20,000" | "₹20,000-₹40,000" | "₹40,000+";
 
@@ -32,22 +42,22 @@ const BESPOKE_INSPIRATIONS = [
   {
     title: "Hand-Pleated Bridal Gown",
     occasion: "Bridal" as OccasionOption,
-    image: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=800&q=85",
+    image: IMAGES.bespoke.inspirationBridal,
   },
   {
     title: "Velvet & Pearl Evening Dress",
     occasion: "Party Wear" as OccasionOption,
-    image: "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=85",
+    image: IMAGES.bespoke.inspirationPartyWear,
   },
   {
     title: "Raw Silk Festive Anarkali",
     occasion: "Festive" as OccasionOption,
-    image: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=85",
+    image: IMAGES.bespoke.inspirationFestive,
   },
   {
     title: "Pastel Silk Organza Dress",
     occasion: "Other" as OccasionOption,
-    image: "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=800&q=85",
+    image: IMAGES.bespoke.inspirationOther,
   },
 ];
 
@@ -189,12 +199,12 @@ export default function BespokeInquiryPage() {
       createdAt: new Date().toISOString(),
     };
 
-    try {
-      const existing = localStorage.getItem("ramya_bespoke_inquiries");
-      const list = existing ? JSON.parse(existing) : [];
-      list.unshift(inquiryRecord);
-      localStorage.setItem("ramya_bespoke_inquiries", JSON.stringify(list));
-    } catch {}
+    const existingList = safeGetStorageArray<Record<string, unknown>>(
+      "ramya_bespoke_inquiries",
+      (item) => (item && typeof item === "object" ? (item as Record<string, unknown>) : null)
+    );
+    existingList.unshift(inquiryRecord);
+    safeSetStorageJSON("ramya_bespoke_inquiries", existingList);
 
     setTimeout(() => {
       setIsSubmitting(false);
@@ -371,7 +381,7 @@ export default function BespokeInquiryPage() {
             {/* 3-STEP BESPOKE WIZARD CARD */}
             <div
               id="bespoke-form-card"
-              className="bg-white rounded-3xl sm:rounded-[2.5rem] border border-tulip-200 shadow-soft p-6 sm:p-10"
+              className="scroll-mt-28 bg-white rounded-3xl sm:rounded-[2.5rem] border border-tulip-200 shadow-soft p-6 sm:p-10"
             >
               {/* PROGRESS BAR */}
               <div className="mb-8">
@@ -770,7 +780,6 @@ export default function BespokeInquiryPage() {
                           Back to Step 2
                         </Button>
 
-                        {/* Submit button text: "Send my request" */}
                         <Button
                           type="submit"
                           variant="primary"
@@ -779,7 +788,7 @@ export default function BespokeInquiryPage() {
                           rightIcon={<Sparkles className="w-4 h-4" />}
                           className="w-full sm:w-auto px-8"
                         >
-                          Send my request
+                          Send My Request
                         </Button>
                       </div>
                     </div>
@@ -795,61 +804,36 @@ export default function BespokeInquiryPage() {
                   Simple & Stress-Free
                 </span>
                 <h2 className="font-serif text-2xl sm:text-3xl text-charcoal-900 font-normal">
-                  How Bespoke Works
+                  {BESPOKE_PROCESS_COPY.title}
                 </h2>
                 <p className="font-sans text-xs sm:text-sm text-charcoal-600 mt-1 font-light">
-                  Getting your custom dress made is as easy as sending a message.
+                  {BESPOKE_PROCESS_COPY.subtitle}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* Step 1 */}
-                <div className="bg-white rounded-3xl border border-tulip-200/80 p-6 text-center shadow-soft flex flex-col items-center space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-tulip-100 text-rose-600 flex items-center justify-center shadow-xs">
-                    <MessageCircle className="w-6 h-6" />
-                  </div>
-                  <span className="text-[10px] font-sans uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-tulip-100 text-rose-700 font-bold">
-                    Step 1
-                  </span>
-                  <h3 className="font-serif text-lg text-charcoal-900 font-medium">
-                    Tell us your idea
-                  </h3>
-                  <p className="font-sans text-xs text-charcoal-600 leading-relaxed font-light">
-                    Fill the short form or message us on WhatsApp with photos, occasions, or styles you have in mind.
-                  </p>
-                </div>
-
-                {/* Step 2 */}
-                <div className="bg-white rounded-3xl border border-tulip-200/80 p-6 text-center shadow-soft flex flex-col items-center space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-tulip-100 text-rose-600 flex items-center justify-center shadow-xs">
-                    <Ruler className="w-6 h-6" />
-                  </div>
-                  <span className="text-[10px] font-sans uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-tulip-100 text-rose-700 font-bold">
-                    Step 2
-                  </span>
-                  <h3 className="font-serif text-lg text-charcoal-900 font-medium">
-                    We measure and make it
-                  </h3>
-                  <p className="font-sans text-xs text-charcoal-600 leading-relaxed font-light">
-                    We guide you through quick measurements on WhatsApp, pick matching silks, and stitch your dress with love.
-                  </p>
-                </div>
-
-                {/* Step 3 */}
-                <div className="bg-white rounded-3xl border border-tulip-200/80 p-6 text-center shadow-soft flex flex-col items-center space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-tulip-100 text-rose-600 flex items-center justify-center shadow-xs">
-                    <Package className="w-6 h-6" />
-                  </div>
-                  <span className="text-[10px] font-sans uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-tulip-100 text-rose-700 font-bold">
-                    Step 3
-                  </span>
-                  <h3 className="font-serif text-lg text-charcoal-900 font-medium">
-                    It arrives at your door
-                  </h3>
-                  <p className="font-sans text-xs text-charcoal-600 leading-relaxed font-light">
-                    Delivered in our signature pink gift box with complimentary alterations if you ever need a minor adjustment.
-                  </p>
-                </div>
+                {BESPOKE_PROCESS_COPY.steps.map((item) => {
+                  const Icon = BESPOKE_STEP_ICONS[item.id];
+                  return (
+                    <div
+                      key={item.step}
+                      className="bg-white rounded-3xl border border-tulip-200/80 p-6 text-center shadow-soft flex flex-col items-center space-y-3"
+                    >
+                      <div className="w-12 h-12 rounded-2xl bg-tulip-100 text-rose-600 flex items-center justify-center shadow-xs">
+                        <Icon className="w-6 h-6" />
+                      </div>
+                      <span className="text-[10px] font-sans uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-tulip-100 text-rose-700 font-bold">
+                        Step {item.step}
+                      </span>
+                      <h3 className="font-serif text-lg text-charcoal-900 font-medium">
+                        {item.title}
+                      </h3>
+                      <p className="font-sans text-xs text-charcoal-600 leading-relaxed font-light">
+                        {item.description}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           </div>

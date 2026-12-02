@@ -3,12 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { RotateCcw, ShieldCheck, Scissors, ArrowLeft, CheckCircle2, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
+import { IMAGES } from "@/constants/images";
+import { ALTERATIONS_COPY } from "@/config/content";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Returns, Alterations & Exchanges | Ramya Designs",
-  description:
-    "Learn about our 7-day complimentary alteration window, size exchanges, return policies, and gateway refund timelines.",
-};
+export const metadata: Metadata = createPageMetadata({
+  title: "Returns, Alterations & Exchanges",
+  description: `Learn about our alterations policy (${ALTERATIONS_COPY}), size exchanges, return policies, and gateway refund timelines.`,
+  path: "/returns",
+});
 
 export default function ReturnsPolicyPage() {
   return (
@@ -30,14 +33,14 @@ export default function ReturnsPolicyPage() {
             Returns, Alterations & Exchanges
           </h1>
           <p className="font-sans text-xs sm:text-sm text-charcoal-600 mt-2">
-            Complimentary 7-Day Fit Alteration Window & Full Doorstep Return Guarantee
+            {ALTERATIONS_COPY} Plus doorstep return &amp; exchange support.
           </p>
         </div>
 
         {/* Master Tailoring Banner Photo */}
         <div className="relative h-64 sm:h-80 w-full rounded-3xl overflow-hidden border border-tulip-200 shadow-soft mb-8">
           <Image
-            src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1200&q=85"
+            src={IMAGES.studio.artisanWorkshop}
             alt="Tailoring Team at Work - Ramya Designs Studio"
             fill
             priority
@@ -73,7 +76,7 @@ export default function ReturnsPolicyPage() {
                 The Ramya Perfect-Fit Promise
               </h3>
               <p className="text-xs text-charcoal-600 leading-relaxed">
-                If your dress requires subtle tweaking around the bust, waist, or hemline, our Mumbai studio offers <strong>one complimentary round of fit alterations</strong> with doorstep courier pickup anywhere in India.
+                <strong>{ALTERATIONS_COPY}</strong> If your dress requires subtle tweaking around the bust, waist, or hemline, our Mumbai studio arranges complimentary doorstep courier pickup anywhere in India.
               </p>
             </div>
           </div>

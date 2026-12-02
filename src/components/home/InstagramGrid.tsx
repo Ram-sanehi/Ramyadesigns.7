@@ -5,6 +5,7 @@ import Image from "next/image";
 import { INSTAGRAM_POSTS } from "@/lib/data";
 import { Instagram } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { SOCIAL_LINKS } from "@/config/social";
 
 export const InstagramGrid: React.FC = () => {
   const posts = INSTAGRAM_POSTS.slice(0, 6);
@@ -19,7 +20,7 @@ export const InstagramGrid: React.FC = () => {
             <span>Follow Our Journey</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-charcoal-900 tracking-tight">
-            @ramyadesigns_7 on Instagram
+            {SOCIAL_LINKS.instagram.handle} on Instagram
           </h2>
           <p className="font-sans text-xs sm:text-sm text-charcoal-500 font-light mt-2 leading-relaxed">
             Real photos, studio fitting moments, and styling inspiration from Ramya Designs Studio.
@@ -31,7 +32,7 @@ export const InstagramGrid: React.FC = () => {
           {posts.map((post) => (
             <a
               key={post.id}
-              href="https://www.instagram.com/ramyadesigns_7?cplk=ZnM1czhub2x2ZW9u"
+              href={SOCIAL_LINKS.instagram.url}
               target="_blank"
               rel="noopener noreferrer"
               className="group relative aspect-square w-full rounded-2xl overflow-hidden bg-tulip-100 border border-tulip-200/70 shadow-xs block"
@@ -55,7 +56,7 @@ export const InstagramGrid: React.FC = () => {
         {/* Follow us Button */}
         <div className="text-center">
           <a
-            href="https://www.instagram.com/ramyadesigns_7?cplk=ZnM1czhub2x2ZW9u"
+            href={SOCIAL_LINKS.instagram.url}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block"
@@ -65,7 +66,7 @@ export const InstagramGrid: React.FC = () => {
               size="md"
               leftIcon={<Instagram className="w-4 h-4 text-rose-500" />}
             >
-              Follow us
+              Follow Us
             </Button>
           </a>
         </div>

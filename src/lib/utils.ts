@@ -12,3 +12,22 @@ export function formatINR(amount: number): string {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+export function getDiscountPercentage(
+  compareAtPriceInr?: number,
+  salePriceInr?: number
+): number | null {
+  if (
+    typeof compareAtPriceInr !== "number" ||
+    typeof salePriceInr !== "number" ||
+    salePriceInr <= 0 ||
+    compareAtPriceInr <= salePriceInr
+  ) {
+    return null;
+  }
+
+  const pct = Math.round(
+    ((compareAtPriceInr - salePriceInr) / compareAtPriceInr) * 100
+  );
+  return pct > 0 ? pct : null;
+}

@@ -11,16 +11,15 @@ import {
   Youtube,
   ArrowUpRight,
 } from "lucide-react";
+import { SOCIAL_LINKS } from "@/config/social";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Bio Links | Ramya Designs Studio",
+export const metadata: Metadata = createPageMetadata({
+  title: "Bio Links",
   description:
     "Official Instagram, Facebook, YouTube, Pinterest, and WhatsApp bio links for Ramya Designs Studio. Shop our handmade dresses, request custom bespoke tailoring, or chat directly on WhatsApp.",
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+  path: "/links",
+});
 
 export default function LinksBioPage() {
   return (
@@ -81,7 +80,7 @@ export default function LinksBioPage() {
 
           {/* Button 3: "Chat on WhatsApp" */}
           <a
-            href="https://wa.me/919214517402?text=Hello%20Ramya%20Designs%20Studio!%20I%20found%20you%20through%20Instagram/YouTube%20and%20would%20love%20to%20chat%20about%20a%20dress."
+            href={`${SOCIAL_LINKS.whatsapp.url}?text=Hello%20Ramya%20Designs%20Studio!%20I%20found%20you%20through%20Instagram/YouTube%20and%20would%20love%20to%20chat%20about%20a%20dress.`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-3 sm:py-3.5 px-4 sm:px-5 rounded-2xl bg-gradient-to-r from-rose-50 to-tulip-50 hover:from-rose-100 hover:to-tulip-100 active:from-rose-200 active:to-tulip-200 text-rose-800 border border-rose-200 shadow-2xs hover:shadow-soft font-sans text-sm font-semibold flex items-center justify-between transition-all transform active:scale-[0.98] group"
@@ -97,7 +96,7 @@ export default function LinksBioPage() {
 
           {/* Button 4: "Follow on Instagram" */}
           <a
-            href="https://www.instagram.com/ramyadesigns_7?cplk=ZnM1czhub2x2ZW9u"
+            href={SOCIAL_LINKS.instagram.url}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-3 sm:py-3.5 px-4 sm:px-5 rounded-2xl bg-white hover:bg-tulip-50/70 active:bg-tulip-100 text-charcoal-800 border border-tulip-200 shadow-2xs hover:shadow-soft font-sans text-sm font-medium flex items-center justify-between transition-all transform active:scale-[0.98] group"
@@ -106,14 +105,14 @@ export default function LinksBioPage() {
               <div className="w-7 h-7 rounded-xl bg-tulip-50 text-rose-600 flex items-center justify-center shrink-0 border border-tulip-200/60">
                 <Instagram className="w-4 h-4" />
               </div>
-              <span className="tracking-wide">Follow on Instagram</span>
+              <span className="tracking-wide">Follow on Instagram ({SOCIAL_LINKS.instagram.handle})</span>
             </div>
             <ArrowUpRight className="w-4 h-4 text-charcoal-400 group-hover:text-rose-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
 
           {/* Button 5: "Follow on Facebook" */}
           <a
-            href="https://www.facebook.com/share/1kbkGgDq1E/"
+            href={SOCIAL_LINKS.facebook.url}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-3 sm:py-3.5 px-4 sm:px-5 rounded-2xl bg-white hover:bg-tulip-50/70 active:bg-tulip-100 text-charcoal-800 border border-tulip-200 shadow-2xs hover:shadow-soft font-sans text-sm font-medium flex items-center justify-between transition-all transform active:scale-[0.98] group"
@@ -129,7 +128,7 @@ export default function LinksBioPage() {
 
           {/* Button 6: "Watch on YouTube" */}
           <a
-            href="https://youtube.com/@ramyadesigns.7?si=D_0GvdqF1telGqpd"
+            href={SOCIAL_LINKS.youtube.url}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-3 sm:py-3.5 px-4 sm:px-5 rounded-2xl bg-white hover:bg-tulip-50/70 active:bg-tulip-100 text-charcoal-800 border border-tulip-200 shadow-2xs hover:shadow-soft font-sans text-sm font-medium flex items-center justify-between transition-all transform active:scale-[0.98] group"
@@ -138,14 +137,14 @@ export default function LinksBioPage() {
               <div className="w-7 h-7 rounded-xl bg-tulip-50 text-rose-600 flex items-center justify-center shrink-0 border border-tulip-200/60">
                 <Youtube className="w-4 h-4" />
               </div>
-              <span className="tracking-wide">Watch on YouTube</span>
+              <span className="tracking-wide">Watch on YouTube ({SOCIAL_LINKS.youtube.handle})</span>
             </div>
             <ArrowUpRight className="w-4 h-4 text-charcoal-400 group-hover:text-rose-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
 
           {/* Button 7: "Explore on Pinterest" */}
           <a
-            href="https://pin.it/2iaa196Wi"
+            href={SOCIAL_LINKS.pinterest.url}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-3 sm:py-3.5 px-4 sm:px-5 rounded-2xl bg-white hover:bg-tulip-50/70 active:bg-tulip-100 text-charcoal-800 border border-tulip-200 shadow-2xs hover:shadow-soft font-sans text-sm font-medium flex items-center justify-between transition-all transform active:scale-[0.98] group"

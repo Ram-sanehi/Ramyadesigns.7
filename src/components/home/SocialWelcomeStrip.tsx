@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Sparkles, MessageCircle, Ruler, Truck, ShieldCheck, Heart, ArrowRight } from "lucide-react";
+import { ALTERATIONS_COPY } from "@/config/content";
 
 export const SocialWelcomeStrip: React.FC = () => {
   return (
@@ -61,7 +62,7 @@ export const SocialWelcomeStrip: React.FC = () => {
               Stitched & Delivered with Care
             </h3>
             <p className="font-sans text-xs sm:text-sm text-charcoal-600 font-light leading-relaxed">
-              Our tailors hand-stitch your dress and deliver it directly to your doorstep across India. Enjoy easy 7-day alterations for complete peace of mind.
+              Our tailors hand-stitch your dress and deliver it directly to your doorstep across India. {ALTERATIONS_COPY}
             </p>
           </div>
         </div>
@@ -72,7 +73,7 @@ export const SocialWelcomeStrip: React.FC = () => {
             href="/shop"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-sans text-xs sm:text-sm font-semibold tracking-wide shadow-md transition-colors"
           >
-            <span>Browse Studio Shop</span>
+            <span>Browse Shop</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
 
@@ -109,8 +110,8 @@ export const SocialWelcomeStrip: React.FC = () => {
 
           <div className="flex flex-col items-center gap-1">
             <ShieldCheck className="w-5 h-5 text-rose-500" />
-            <span className="font-sans text-xs font-semibold text-charcoal-800">Easy 7-Day Alterations</span>
-            <span className="font-sans text-[11px] text-charcoal-500">Hassle-free fit guarantee</span>
+            <span className="font-sans text-xs font-semibold text-charcoal-800">Fit Guarantee</span>
+            <span className="font-sans text-[11px] text-charcoal-500">{ALTERATIONS_COPY}</span>
           </div>
         </div>
       </div>

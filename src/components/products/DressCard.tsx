@@ -4,7 +4,8 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Product } from "@/types";
-import { formatINR } from "@/lib/utils";
+import { formatINR, getDiscountPercentage } from "@/lib/utils";
+import { SaleBadge } from "@/components/products/SaleBadge";
 
 interface DressCardProps {
   product: Product;
@@ -17,7 +18,9 @@ export const DressCard: React.FC<DressCardProps> = ({
   priority = false,
 }) => {
   const primaryImg = product.images[0]?.imageUrl || "";
-  const activePrice = product.discountedPriceInr || product.basePriceInr;
+  const hasCompareAtPrice =
+    getDiscountPercentage(product.basePriceInr, product.discountedPriceInr) !== null;
+  const activePrice = hasCompareAtPrice ? product.discountedPriceInr! : product.basePriceInr;
 
   // Small tag: "Ready to ship" or "Made to order: 3-4 weeks"
   const isReadyToShip =
@@ -32,7 +35,7 @@ export const DressCard: React.FC<DressCardProps> = ({
       {/* 1. Image */}
       <Link
         href={`/product/${product.slug}`}
-        className="relative aspect-[3/4] w-full overflow-hidden bg-tulip-100/50 block select-none"
+        className="relative aspect-[4/5] w-full overflow-hidden bg-[#FFF8F8] block select-none"
       >
         <Image
           src={primaryImg}
@@ -56,29 +59,38 @@ export const DressCard: React.FC<DressCardProps> = ({
           </Link>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-tulip-100 flex items-center justify-between gap-2">
+        <div className="mt-3 pt-3 border-t border-tulip-100 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           {/* Price */}
-          <div className="flex items-baseline gap-1.5">
+          <div className="flex flex-wrap items-baseline gap-1.5">
             <span className="font-serif text-base sm:text-lg font-medium text-charcoal-900">
               {formatINR(activePrice)}
             </span>
-            {product.discountedPriceInr && (
+            {hasCompareAtPrice && (
               <span className="font-sans text-xs text-charcoal-400 line-through">
                 {formatINR(product.basePriceInr)}
               </span>
             )}
           </div>
 
-          {/* Small Tag: "Ready to ship" or "Made to order: 3-4 weeks" */}
-          <span
-            className={`text-[10px] sm:text-[11px] font-sans px-2 py-0.5 rounded-sm whitespace-nowrap ${
-              isReadyToShip
-                ? "bg-emerald-50 text-emerald-800 border border-emerald-200/70"
-                : "bg-tulip-50 text-rose-700 border border-tulip-200/80"
-            }`}
-          >
-            {shippingTag}
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {hasCompareAtPrice && (
+              <SaleBadge
+                basePriceInr={product.basePriceInr}
+                discountedPriceInr={product.discountedPriceInr}
+              />
+            )}
+
+            {/* Small Tag: "Ready to ship" or "Made to order: 3-4 weeks" */}
+            <span
+              className={`text-[10px] sm:text-[11px] font-sans px-2 py-0.5 rounded-sm whitespace-nowrap ${
+                isReadyToShip
+                  ? "bg-emerald-50 text-emerald-800 border border-emerald-200/70"
+                  : "bg-tulip-50 text-rose-700 border border-tulip-200/80"
+              }`}
+            >
+              {shippingTag}
+            </span>
+          </div>
         </div>
       </div>
     </div>

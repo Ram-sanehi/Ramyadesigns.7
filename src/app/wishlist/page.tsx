@@ -5,15 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
-import { formatINR } from "@/lib/utils";
+import { formatINR, getDiscountPercentage } from "@/lib/utils";
 import { DressSize, WishlistItem } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Modal } from "@/components/ui/Modal";
 import { EmptyWishlistIllustration } from "@/components/ui/AtelierIllustrations";
+import { SaleBadge } from "@/components/products/SaleBadge";
 import {
-  Heart,
   ShoppingBag,
   Trash2,
   ArrowRight,
@@ -21,18 +21,16 @@ import {
   AlertCircle,
   LogIn,
   Tag,
-  Check,
+  CheckCircle2,
 } from "lucide-react";
 
 export default function WishlistPage() {
-  const { items, itemCount, removeFromWishlist, moveToCart } = useWishlist();
+  const { items, removeFromWishlist, moveToCart } = useWishlist();
   const { openCart } = useCart();
+  const { user, isLoading: authLoading, openAuthModal } = useAuth();
   const { toast } = useToast();
 
   const [selectedSizes, setSelectedSizes] = useState<Record<string, DressSize>>({});
-  const [isAuthPromptOpen, setIsAuthPromptOpen] = useState(false);
-  const [guestEmail, setGuestEmail] = useState("");
-  const [isSyncing, setIsSyncing] = useState(false);
 
   const SIZES: DressSize[] = ["XS", "S", "M", "L", "XL", "Custom"];
 
@@ -60,24 +58,6 @@ export default function WishlistPage() {
     });
   };
 
-  const handleSimulateLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!guestEmail || !guestEmail.includes("@")) {
-      toast({ title: "Please enter a valid email", type: "error" });
-      return;
-    }
-    setIsSyncing(true);
-    setTimeout(() => {
-      setIsSyncing(false);
-      setIsAuthPromptOpen(false);
-      toast({
-        title: "Wishlist Saved to Account",
-        message: `Your selections are now safely synced to ${guestEmail}.`,
-        type: "success",
-      });
-    }, 700);
-  };
-
   return (
     <div className="min-h-screen bg-blush-50 pb-28 pt-24 sm:pt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -88,38 +68,62 @@ export default function WishlistPage() {
           flourishVariant="diamond"
         />
 
-        {/* Soft Guest Prompt Banner */}
-        {items.length > 0 && (
-          <div className="max-w-4xl mx-auto mb-10 p-5 rounded-2xl bg-gradient-to-r from-tulip-100/90 via-blush-100 to-rose-100/70 border border-tulip-200/90 shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/80 text-rose-600 flex items-center justify-center shrink-0 shadow-xs">
-                <Sparkles className="w-5 h-5" />
+        {/* Guest Prompt or Account Sync Status Banner */}
+        {items.length > 0 && !authLoading && (
+          user ? (
+            <div className="max-w-4xl mx-auto mb-10 p-5 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-white to-tulip-50/70 border border-emerald-200/80 shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5" />
+                </div>
+                <div className="text-left">
+                  <span className="font-serif text-base sm:text-lg text-charcoal-900 block font-normal">
+                    Wishlist synced to your account
+                  </span>
+                  <p className="font-sans text-xs text-charcoal-600 font-light">
+                    Saved for {user.fullName || user.email || user.phone}. Your curated dresses stay linked to your account across visits.
+                  </p>
+                </div>
               </div>
-              <div className="text-left">
-                <span className="font-serif text-base sm:text-lg text-charcoal-900 block font-normal">
-                  You are viewing your guest wishlist
-                </span>
-                <p className="font-sans text-xs text-charcoal-600 font-light">
-                  Log in to save your wishlist permanently across devices and receive private price drop alerts.
-                </p>
-              </div>
-            </div>
 
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setIsAuthPromptOpen(true)}
-              leftIcon={<LogIn className="w-3.5 h-3.5" />}
-              className="shrink-0 self-end sm:self-center"
-            >
-              Log in to Save
-            </Button>
-          </div>
+              <Link href="/account" className="shrink-0 self-end sm:self-center">
+                <Button variant="secondary" size="sm">
+                  View Account
+                </Button>
+              </Link>
+            </div>
+          ) : (
+            <div className="max-w-4xl mx-auto mb-10 p-5 rounded-2xl bg-gradient-to-r from-tulip-100/90 via-blush-100 to-rose-100/70 border border-tulip-200/90 shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-white/80 text-rose-600 flex items-center justify-center shrink-0 shadow-xs">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <div className="text-left">
+                  <span className="font-serif text-base sm:text-lg text-charcoal-900 block font-normal">
+                    You are viewing your guest wishlist
+                  </span>
+                  <p className="font-sans text-xs text-charcoal-600 font-light">
+                    Saved locally in your browser. Log in to sync your wishlist to your account.
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => openAuthModal("/wishlist")}
+                leftIcon={<LogIn className="w-3.5 h-3.5" />}
+                className="shrink-0 self-end sm:self-center whitespace-nowrap"
+              >
+                Log In to Save
+              </Button>
+            </div>
+          )
         )}
 
         {/* Empty State */}
         {items.length === 0 ? (
-          <div className="max-w-md mx-auto py-16 sm:py-20 text-center flex flex-col items-center">
+          <div className="max-w-xl mx-auto py-16 sm:py-20 text-center flex flex-col items-center">
             <div className="mb-6">
               <EmptyWishlistIllustration className="w-48 h-48 sm:w-56 sm:h-56" />
             </div>
@@ -129,20 +133,24 @@ export default function WishlistPage() {
             <p className="font-sans text-sm text-charcoal-500 mb-8 leading-relaxed font-light max-w-sm">
               Explore our dresses and click the heart icon on any design to save it to your wishlist.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto justify-center">
-              <Link href="/shop">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+              <Link href="/shop" className="w-full sm:w-auto">
                 <Button
                   variant="primary"
                   size="lg"
                   rightIcon={<ArrowRight className="w-4 h-4" />}
-                  className="w-full sm:w-auto shadow-elevated"
+                  className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap shadow-elevated"
                 >
-                  Explore Studio Shop
+                  Explore Shop
                 </Button>
               </Link>
-              <Link href="/shop?category=Bridal">
-                <Button variant="secondary" size="lg" className="w-full sm:w-auto">
-                  Browse Bridal & Festive
+              <Link href="/shop?category=bridal-festive" className="w-full sm:w-auto">
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+                >
+                  Browse Bridal &amp; Festive
                 </Button>
               </Link>
             </div>
@@ -169,7 +177,7 @@ export default function WishlistPage() {
                     {/* Portrait Image Container */}
                     <Link
                       href={`/product/${item.slug}`}
-                      className="relative aspect-[3/4] w-full block overflow-hidden bg-tulip-100/50"
+                      className="relative aspect-[4/5] w-full block overflow-hidden bg-[#FFF8F8]"
                     >
                       <Image
                         src={item.image}
@@ -225,14 +233,24 @@ export default function WishlistPage() {
                       )}
 
                       {/* Pricing */}
-                      <div className="flex items-baseline gap-2 my-2.5">
+                      <div className="flex flex-wrap items-center gap-2 my-2.5">
                         <span className="font-serif text-xl font-medium text-charcoal-900">
-                          {formatINR(item.discountedPriceInr || item.priceInr)}
+                          {formatINR(
+                            getDiscountPercentage(item.priceInr, item.discountedPriceInr) !== null
+                              ? item.discountedPriceInr!
+                              : item.priceInr
+                          )}
                         </span>
-                        {item.discountedPriceInr && (
-                          <span className="font-sans text-xs text-charcoal-400 line-through">
-                            {formatINR(item.priceInr)}
-                          </span>
+                        {getDiscountPercentage(item.priceInr, item.discountedPriceInr) !== null && (
+                          <>
+                            <span className="font-sans text-xs text-charcoal-400 line-through">
+                              {formatINR(item.priceInr)}
+                            </span>
+                            <SaleBadge
+                              basePriceInr={item.priceInr}
+                              discountedPriceInr={item.discountedPriceInr}
+                            />
+                          </>
                         )}
                       </div>
 
@@ -278,53 +296,6 @@ export default function WishlistPage() {
           </div>
         )}
       </div>
-
-      {/* Guest Auth Modal for permanent saving */}
-      <Modal
-        isOpen={isAuthPromptOpen}
-        onClose={() => setIsAuthPromptOpen(false)}
-        title="Save Your Wishlist"
-        subtitle="Create an account or enter your email to access your saved dresses on any phone, tablet, or desktop."
-        maxWidth="md"
-      >
-        <form onSubmit={handleSimulateLogin} className="flex flex-col gap-4 mt-2">
-          <div>
-            <label className="text-xs font-sans uppercase tracking-wider font-semibold text-charcoal-700 block mb-1.5">
-              Your Email Address
-            </label>
-            <input
-              type="email"
-              value={guestEmail}
-              onChange={(e) => setGuestEmail(e.target.value)}
-              placeholder="e.g. priya@example.com"
-              className="w-full px-4 py-3 rounded-xl border border-rose-200 text-sm font-sans text-charcoal-900 focus:outline-none focus:border-rose-500"
-              autoFocus
-            />
-          </div>
-
-          <p className="text-xs font-sans text-charcoal-500 font-light">
-            We will preserve all your saved dresses and alert you if items run low on stock.
-          </p>
-
-          <div className="flex justify-end gap-2.5 mt-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setIsAuthPromptOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              isLoading={isSyncing}
-              rightIcon={<Check className="w-4 h-4" />}
-            >
-              Save Wishlist
-            </Button>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 }

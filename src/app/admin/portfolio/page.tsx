@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { uploadImageToStorage } from "@/lib/storage";
+import { safeGetStorageArray, safeSetStorageJSON } from "@/lib/localStorage";
 import {
   Camera,
   Plus,
@@ -53,20 +54,23 @@ export default function AdminPortfolioPage() {
 
   // Load from localStorage on mount
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("ramya_portfolio_items");
-      if (stored) {
-        setItems(JSON.parse(stored));
-      }
-    } catch {}
+    const stored = safeGetStorageArray<PortfolioItem>("ramya_portfolio_items", (item) =>
+      item && typeof item === "object" && typeof (item as PortfolioItem).id === "string"
+        ? (item as PortfolioItem)
+        : null
+    );
+    if (stored.length > 0) {
+      setItems(stored);
+    }
   }, []);
 
   const saveToStorage = (updated: PortfolioItem[]) => {
     setItems(updated);
-    try {
-      localStorage.setItem("ramya_portfolio_items", JSON.stringify(updated));
-      window.dispatchEvent(new Event("storage"));
-    } catch {}
+    if (safeSetStorageJSON("ramya_portfolio_items", updated) && typeof window !== "undefined") {
+      try {
+        window.dispatchEvent(new Event("storage"));
+      } catch {}
+    }
   };
 
   const handleOpenCreateModal = () => {

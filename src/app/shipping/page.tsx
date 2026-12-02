@@ -3,12 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Truck, ShieldCheck, Clock, ArrowLeft, PackageCheck, Globe, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Free Delivery & Shipping Policy | Ramya Designs",
+export const metadata: Metadata = createPageMetadata({
+  title: "Free Delivery & Shipping Policy",
   description:
     "Explore our free domestic delivery across India, worldwide express shipping, gift packaging, and stitching timelines.",
-};
+  path: "/shipping",
+});
 
 export default function ShippingPolicyPage() {
   return (

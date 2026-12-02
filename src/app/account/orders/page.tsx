@@ -26,6 +26,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { OrderStatus, Order } from "@/types";
+import { ALTERATIONS_COPY } from "@/config/content";
 
 export default function CustomerOrdersListPage() {
   const { orders, reorderItems, cancelOrder, requestReturn } = useAuth();
@@ -219,7 +220,7 @@ export default function CustomerOrdersListPage() {
             <button
               key={tab.id}
               onClick={() => setActiveFilter(tab.id as any)}
-              className={`px-4 py-2 rounded-full font-sans text-xs tracking-wider uppercase transition-all whitespace-nowrap ${
+              className={`px-4 py-2 rounded-full font-sans text-xs tracking-subtle transition-all whitespace-nowrap ${
                 activeFilter === tab.id
                   ? "bg-rose-500 text-white font-medium shadow-soft"
                   : "bg-white text-charcoal-600 border border-tulip-200/80 hover:bg-tulip-50"
@@ -242,15 +243,23 @@ export default function CustomerOrdersListPage() {
             <p className="font-sans text-xs sm:text-sm text-charcoal-500 max-w-sm mx-auto mb-8 font-light leading-relaxed">
               You currently have no orders matching this filter. Explore our dresses to discover handmade styles.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link href="/shop">
-                <Button variant="primary" size="md">
-                  Explore Studio Shop
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+              <Link href="/shop" className="w-full sm:w-auto">
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+                >
+                  Explore Shop
                 </Button>
               </Link>
-              <Link href="/shop?category=Bridal">
-                <Button variant="secondary" size="md">
-                  Bridal & Festive
+              <Link href="/shop?category=bridal-festive" className="w-full sm:w-auto">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+                >
+                  Browse Bridal &amp; Festive
                 </Button>
               </Link>
             </div>
@@ -438,10 +447,10 @@ export default function CustomerOrdersListPage() {
                 Studio Guarantee
               </span>
               <h3 className="font-serif text-xl sm:text-2xl text-charcoal-900 font-medium">
-                Complimentary 7-Day Fit Alteration Window
+                7-Day Easy Alterations
               </h3>
               <p className="text-xs text-charcoal-600 leading-relaxed">
-                Every dress is crafted to perfection. If your garment requires any refinement around the bust, waist, or hemline, our studio provides one complimentary round of alterations with doorstep courier pickup.
+                Every dress is crafted to perfection—{ALTERATIONS_COPY} If your garment requires refinement around the bust, waist, or hemline, our studio arranges doorstep courier pickup.
               </p>
               <div className="pt-2 flex items-center gap-4 text-xs font-medium text-rose-600">
                 <a

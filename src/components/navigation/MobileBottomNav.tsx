@@ -107,7 +107,10 @@ export const MobileBottomNav: React.FC = () => {
           <div className="relative">
             <Heart className="w-5 h-5 stroke-[1.6]" />
             {wishlistCount > 0 && (
-              <span className="absolute -top-1 -right-2 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">
+              <span
+                aria-live="polite"
+                className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center leading-none"
+              >
                 {wishlistCount}
               </span>
             )}
@@ -127,7 +130,10 @@ export const MobileBottomNav: React.FC = () => {
           <div className="relative">
             <ShoppingBag className="w-5 h-5 stroke-[1.6]" />
             {cartCount > 0 && (
-              <span className="absolute -top-1 -right-2 w-4 h-4 rounded-full bg-deep-rose-800 text-blush-50 text-[9px] font-bold flex items-center justify-center">
+              <span
+                aria-live="polite"
+                className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center leading-none"
+              >
                 {cartCount}
               </span>
             )}

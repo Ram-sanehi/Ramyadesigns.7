@@ -1,5 +1,8 @@
 import { Order, OrderStatus } from "@/types";
 import { formatINR } from "@/lib/utils";
+import { ALTERATIONS_COPY } from "@/config/content";
+
+import { getSiteUrl } from "@/lib/seo";
 
 export interface StatusNotificationPayload {
   orderNumber: string;
@@ -36,7 +39,7 @@ export function generateStatusNotification(payload: StatusNotificationPayload): 
     totalInr,
   } = payload;
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ramyadesigns.com";
+  const siteUrl = getSiteUrl();
   const trackingLink = `${siteUrl}/account/orders/${orderNumber}`;
 
   let subject = `Ramya Designs - Update on Order #${orderNumber}`;
@@ -99,8 +102,7 @@ export function generateStatusNotification(payload: StatusNotificationPayload): 
       subject = `Delivered #${orderNumber} | Worn with Grace`;
       headline = "Delivered to Your Doorstep";
       highlightBadge = "Delivered";
-      messageBody =
-        "We hope your new creation brings you joy and confidence. Remember that Ramya Designs offers complimentary fit adjustments within 7 days of delivery.";
+      messageBody = `We hope your new creation brings you joy and confidence. Remember that Ramya Designs offers ${ALTERATIONS_COPY}`;
       break;
 
     case "cancelled":

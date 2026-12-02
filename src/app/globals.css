@@ -13,10 +13,21 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
   font-weight: 400;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure all body paragraph text is at least 14px on mobile */
+@media (max-width: 767px) {
+  p.text-xs,
+  p.text-\[11px\],
+  p.text-\[12px\] {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
 }
 
 /* Increase body text weight and contrast so all text passes WCAG AA on the rose background */
@@ -44,9 +55,14 @@ p, label, span, button, input, textarea, select {
   color: #8E2F4A;
 }
 
-/* Smooth scrolling */
+/* Smooth scrolling & sticky-header anchor offset */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 7rem;
+}
+
+section[id] {
+  scroll-margin-top: 7rem;
 }
 
 /* Custom scrollbars for drawer & catalog */

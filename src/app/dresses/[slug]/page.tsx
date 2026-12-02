@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ALL_PRODUCTS } from "@/lib/data";
 import { ProductDetailView } from "@/components/products/ProductDetailView";
 import { ProductJsonLd } from "@/components/seo/JsonLd";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 interface Props {
@@ -14,22 +15,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = ALL_PRODUCTS.find((p) => p.slug === slug);
 
   if (!product) {
-    return {
-      title: "Dress Not Found | Ramya Designs",
-    };
+    return createPageMetadata({
+      title: "Dress Not Found",
+      description: "The requested handcrafted dress design could not be found.",
+      path: `/dresses/${slug}`,
+      index: false,
+    });
   }
 
   const primaryImg = product.images?.find((img) => img.isPrimary) || product.images?.[0];
 
-  return {
-    title: `${product.name} | Ramya Designs Studio`,
+  return createPageMetadata({
+    title: product.name,
     description: product.description,
-    openGraph: {
-      title: `${product.name} | Ramya Designs`,
-      description: product.description,
-      images: primaryImg ? [{ url: primaryImg.imageUrl, alt: product.name }] : [],
-    },
-  };
+    path: `/dresses/${product.slug}`,
+    images: primaryImg
+      ? [{ url: primaryImg.imageUrl, alt: product.name }]
+      : undefined,
+  });
 }
 
 export function generateStaticParams() {

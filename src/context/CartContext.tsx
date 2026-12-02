@@ -3,6 +3,63 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from "react";
 import { CartItem, DressSize, CustomMeasurements, Coupon, StockCheckResult } from "@/types";
 import { ALL_PRODUCTS } from "@/lib/data";
+import {
+  safeGetStorageArray,
+  safeGetStorageJSON,
+  safeRemoveStorageItem,
+  safeSetStorageItem,
+  safeSetStorageJSON,
+} from "@/lib/localStorage";
+
+function sanitizeCartItem(raw: unknown): CartItem | null {
+  if (!raw || typeof raw !== "object") return null;
+  const item = raw as Record<string, unknown>;
+  if (
+    typeof item.id !== "string" ||
+    item.id.trim() === "" ||
+    typeof item.productId !== "string" ||
+    item.productId.trim() === "" ||
+    typeof item.productName !== "string" ||
+    item.productName.trim() === "" ||
+    typeof item.slug !== "string" ||
+    typeof item.image !== "string" ||
+    typeof item.size !== "string" ||
+    typeof item.priceInr !== "number" ||
+    !Number.isFinite(item.priceInr) ||
+    item.priceInr < 0 ||
+    typeof item.quantity !== "number" ||
+    !Number.isFinite(item.quantity) ||
+    item.quantity <= 0
+  ) {
+    return null;
+  }
+
+  return {
+    id: item.id,
+    productId: item.productId,
+    productName: item.productName,
+    slug: item.slug,
+    image: item.image,
+    size: item.size as DressSize,
+    color: typeof item.color === "string" ? item.color : undefined,
+    priceInr: item.priceInr,
+    quantity: Math.floor(item.quantity),
+    customMeasurements:
+      item.customMeasurements && typeof item.customMeasurements === "object"
+        ? (item.customMeasurements as CustomMeasurements)
+        : undefined,
+    maxStock:
+      typeof item.maxStock === "number" && Number.isFinite(item.maxStock) && item.maxStock > 0
+        ? item.maxStock
+        : 10,
+  };
+}
+
+function isValidCoupon(raw: unknown): raw is Coupon {
+  if (!raw || typeof raw !== "object") return false;
+  const coupon = raw as Record<string, unknown>;
+  return typeof coupon.code === "string" && coupon.code.trim() !== "";
+}
 
 const VALID_COUPONS: Record<string, Coupon> = {
   RAMYA10: {
@@ -64,34 +121,29 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // Load from LocalStorage
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("ramya_cart");
-      if (stored) {
-        setItems(JSON.parse(stored));
-      }
-      const storedCoupon = localStorage.getItem("ramya_coupon");
-      if (storedCoupon) {
-        setAppliedCoupon(JSON.parse(storedCoupon));
-      }
-    } catch (e) {
-      console.error("Failed to load cart from storage", e);
-    } finally {
-      setIsLoaded(true);
+    const storedItems = safeGetStorageArray("ramya_cart", sanitizeCartItem);
+    setItems(storedItems);
+
+    const storedCoupon = safeGetStorageJSON<Coupon | null>(
+      "ramya_coupon",
+      null,
+      isValidCoupon
+    );
+    if (storedCoupon) {
+      setAppliedCoupon(storedCoupon);
     }
+
+    setIsLoaded(true);
   }, []);
 
   // Save to LocalStorage
   useEffect(() => {
     if (isLoaded) {
-      try {
-        localStorage.setItem("ramya_cart", JSON.stringify(items));
-        if (appliedCoupon) {
-          localStorage.setItem("ramya_coupon", JSON.stringify(appliedCoupon));
-        } else {
-          localStorage.removeItem("ramya_coupon");
-        }
-      } catch (e) {
-        console.error("Failed to save cart to storage", e);
+      safeSetStorageJSON("ramya_cart", items);
+      if (appliedCoupon) {
+        safeSetStorageJSON("ramya_coupon", appliedCoupon);
+      } else {
+        safeRemoveStorageItem("ramya_coupon");
       }
     }
   }, [items, appliedCoupon, isLoaded]);
@@ -103,9 +155,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
     newItem: Omit<CartItem, "id"> & { customMeasurements?: CustomMeasurements }
   ) => {
     setItems((prev) => {
-      // Check if same product and size
+      // Check if same product, size, and color
       const existingIndex = prev.findIndex(
-        (i) => i.productId === newItem.productId && i.size === newItem.size
+        (i) =>
+          i.productId === newItem.productId &&
+          i.size === newItem.size &&
+          (i.color || "") === (newItem.color || "")
       );
 
       if (existingIndex > -1) {
@@ -121,7 +176,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
         return updated;
       }
 
-      const id = `${newItem.productId}-${newItem.size}-${Date.now()}`;
+      const colorSlug = (newItem.color || "default")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-");
+      const id = `${newItem.productId}-${newItem.size}-${colorSlug}-${Date.now()}`;
       return [...prev, { ...newItem, id }];
     });
 
@@ -157,23 +215,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
 
     // Check dynamic coupons from localStorage first, then fallback to presets
     let coupon: Coupon | undefined;
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("ramya_admin_coupons");
-      if (stored) {
-        try {
-          const list: Coupon[] = JSON.parse(stored);
-          const found = list.find((c) => c.code.toUpperCase() === cleanCode);
-          if (found) {
-            if (found.isActive === false) {
-              return { success: false, message: "This promotion code is currently inactive." };
-            }
-            if (found.expiryDate && new Date(found.expiryDate).getTime() < Date.now()) {
-              return { success: false, message: "This privilege code has expired." };
-            }
-            coupon = found;
-          }
-        } catch {}
+    const dynamicCoupons = safeGetStorageArray<Coupon>(
+      "ramya_admin_coupons",
+      (entry) => (isValidCoupon(entry) ? entry : null)
+    );
+    const found = dynamicCoupons.find((c) => c.code.toUpperCase() === cleanCode);
+    if (found) {
+      if (found.isActive === false) {
+        return { success: false, message: "This promotion code is currently inactive." };
       }
+      if (found.expiryDate && new Date(found.expiryDate).getTime() < Date.now()) {
+        return { success: false, message: "This privilege code has expired." };
+      }
+      coupon = found;
     }
 
     if (!coupon) {
@@ -210,8 +264,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   const clearCart = () => {
     setItems([]);
     setAppliedCoupon(null);
-    localStorage.removeItem("ramya_cart");
-    localStorage.removeItem("ramya_coupon");
+    safeRemoveStorageItem("ramya_cart");
+    safeRemoveStorageItem("ramya_coupon");
   };
 
   // Stock check implementation
@@ -241,15 +295,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // Merge guest cart with user cart on login
   const mergeGuestCartWithUser = async (userId: string) => {
-    try {
-      // In production, this calls Supabase:
-      // upsert cart_items where user_id = userId
-      console.log(`[Cart] Merging ${items.length} guest items with user account ${userId}`);
-      // Save merged timestamp
-      localStorage.setItem(`ramya_cart_synced_${userId}`, new Date().toISOString());
-    } catch (e) {
-      console.error("Failed to merge cart with user account", e);
-    }
+    safeSetStorageItem(`ramya_cart_synced_${userId}`, new Date().toISOString());
   };
 
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);

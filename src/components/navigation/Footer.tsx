@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { SOCIAL_LINKS } from "@/config/social";
 import {
   Instagram,
   Facebook,
@@ -68,7 +69,7 @@ export const Footer: React.FC = () => {
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <a
-                href="https://www.instagram.com/ramyadesigns_7?cplk=ZnM1czhub2x2ZW9u"
+                href={SOCIAL_LINKS.instagram.url}
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-white/80 border border-tulip-200 text-charcoal-700 hover:text-rose-600 hover:border-rose-400 flex items-center justify-center transition-all duration-300 shadow-xs"
@@ -77,7 +78,7 @@ export const Footer: React.FC = () => {
                 <Instagram className="w-4 h-4" />
               </a>
               <a
-                href="https://www.facebook.com/share/1kbkGgDq1E/"
+                href={SOCIAL_LINKS.facebook.url}
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-white/80 border border-tulip-200 text-charcoal-700 hover:text-rose-600 hover:border-rose-400 flex items-center justify-center transition-all duration-300 shadow-xs"
@@ -86,7 +87,7 @@ export const Footer: React.FC = () => {
                 <Facebook className="w-4 h-4" />
               </a>
               <a
-                href="https://youtube.com/@ramyadesigns.7?si=D_0GvdqF1telGqpd"
+                href={SOCIAL_LINKS.youtube.url}
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-white/80 border border-tulip-200 text-charcoal-700 hover:text-rose-600 hover:border-rose-400 flex items-center justify-center transition-all duration-300 shadow-xs"
@@ -95,7 +96,7 @@ export const Footer: React.FC = () => {
                 <Youtube className="w-4 h-4" />
               </a>
               <a
-                href="https://pin.it/2iaa196Wi"
+                href={SOCIAL_LINKS.pinterest.url}
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-white/80 border border-tulip-200 text-charcoal-700 hover:text-rose-600 hover:border-rose-400 flex items-center justify-center transition-all duration-300 shadow-xs"
@@ -106,7 +107,7 @@ export const Footer: React.FC = () => {
                 </svg>
               </a>
               <a
-                href="https://wa.me/919214517402"
+                href={SOCIAL_LINKS.whatsapp.url}
                 target="_blank"
                 rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-white/80 border border-tulip-200 text-charcoal-700 hover:text-rose-600 hover:border-rose-400 flex items-center justify-center transition-all duration-300 shadow-xs"
@@ -122,7 +123,7 @@ export const Footer: React.FC = () => {
             <h4 className="font-serif text-lg font-medium text-charcoal-900 tracking-tight">
               Shop Categories
             </h4>
-            <ul className="flex flex-col gap-2 font-sans text-xs tracking-wide text-charcoal-600">
+            <ul className="flex flex-col gap-2 font-sans text-sm md:text-xs tracking-wide text-charcoal-600">
               <li>
                 <Link href="/shop?category=Bridal" className="hover:text-rose-600 transition-colors">
                   Bridal Outfits
@@ -156,7 +157,7 @@ export const Footer: React.FC = () => {
             <h4 className="font-serif text-lg font-medium text-charcoal-900 tracking-tight">
               Our Studio
             </h4>
-            <ul className="flex flex-col gap-2 font-sans text-xs tracking-wide text-charcoal-600">
+            <ul className="flex flex-col gap-2 font-sans text-sm md:text-xs tracking-wide text-charcoal-600">
               <li>
                 <Link href="/shop" className="hover:text-rose-600 transition-colors">
                   Design Gallery
@@ -195,10 +196,10 @@ export const Footer: React.FC = () => {
             <h4 className="font-serif text-lg font-medium text-charcoal-900 tracking-tight">
               Ramya Designs Studio
             </h4>
-            <p className="font-sans text-xs text-charcoal-600 leading-relaxed font-light">
+            <p className="font-sans text-sm text-charcoal-700 leading-relaxed font-light">
               Visit Ramya Designs Studio in Kala Ghoda, Mumbai, or connect directly on WhatsApp for sizing help.
             </p>
-            <div className="flex flex-col gap-2 font-sans text-xs text-charcoal-600 mt-1">
+            <div className="flex flex-col gap-2 font-sans text-sm md:text-xs text-charcoal-700 mt-1">
               <div className="flex items-start gap-2">
                 <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
                 <span>Studio 4, Rampart Row, Kala Ghoda, Mumbai 400001</span>
@@ -217,7 +218,7 @@ export const Footer: React.FC = () => {
               </div>
             </div>
             <div className="pt-1">
-              <span className="text-[11px] font-sans text-charcoal-500 block">
+              <span className="text-[13px] font-sans text-charcoal-700 block">
                 Studio Hours: Tue – Sun, 11:00 am – 7:30 pm
               </span>
             </div>
@@ -225,10 +226,10 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Bar: Copyright & Legal Policies */}
-        <div className="mt-14 pt-8 border-t border-tulip-200/80 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-sans text-charcoal-500">
-          <p>© {new Date().getFullYear()} Ramya Designs. All rights reserved. Handcrafted in India.</p>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-[11px] text-charcoal-600">
+        <div className="mt-14 pt-8 border-t border-tulip-200/80 flex flex-col md:flex-row items-center justify-between gap-4 text-[13px] font-sans text-charcoal-700">
+          <p className="text-sm md:text-[13px]">© {new Date().getFullYear()} Ramya Designs. All rights reserved. Handcrafted in India.</p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span className="text-[13px] text-charcoal-700">
               UPI • Cards • NetBanking • Insured Air Delivery
             </span>
             <span className="text-tulip-400">•</span>

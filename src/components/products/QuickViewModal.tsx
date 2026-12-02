@@ -1,17 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Product, DressSize } from "@/types";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { formatINR } from "@/lib/utils";
+import { formatINR, getDiscountPercentage } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/components/ui/Toast";
-import { ShoppingBag, Heart, ArrowRight, Check, Sparkles } from "lucide-react";
+import { ColorSwatchPicker } from "@/components/products/ColorSwatchPicker";
+import { SaleBadge } from "@/components/products/SaleBadge";
+import { ShoppingBag, Heart, ArrowRight, Sparkles } from "lucide-react";
 
 interface QuickViewModalProps {
   product: Product | null;
@@ -34,6 +36,14 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { toast } = useToast();
 
+  useEffect(() => {
+    if (product) {
+      setSelectedSize("M");
+      setSelectedColor(product.colors?.[0]?.name || "Original");
+      setCurrentImgIndex(0);
+    }
+  }, [product]);
+
   if (!product) return null;
 
   const inWishlist = isInWishlist(product.id);
@@ -47,6 +57,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
       slug: product.slug,
       image: product.images[0].imageUrl,
       size: selectedSize,
+      color: selectedColor || product.colors?.[0]?.name,
       priceInr: activePrice,
       quantity: 1,
       maxStock: product.stockCount || 5,
@@ -64,7 +75,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
         {/* Left: Product Imagery with Thumbnails */}
         <div className="flex flex-col gap-3">
-          <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-tulip-100/50 border border-tulip-200">
+          <div className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden bg-[#FFF8F8] border border-tulip-200">
             <Image
               src={
                 product.images[currentImgIndex]?.imageUrl ||
@@ -89,7 +100,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 <button
                   key={img.id}
                   onClick={() => setCurrentImgIndex(idx)}
-                  className={`relative w-16 h-20 rounded-lg overflow-hidden border-2 transition-all ${
+                  className={`relative aspect-[4/5] w-16 rounded-lg overflow-hidden bg-[#FFF8F8] border-2 transition-all ${
                     idx === currentImgIndex
                       ? "border-rose-500 shadow-xs"
                       : "border-tulip-200 opacity-70 hover:opacity-100"
@@ -120,16 +131,22 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
               {product.name}
             </h3>
 
-            <div className="flex items-baseline gap-2.5 my-3">
+            <div className="flex flex-wrap items-center gap-2.5 my-3">
               <span className="font-serif text-2xl font-medium text-charcoal-900">
                 {formatINR(activePrice)}
               </span>
-              {product.discountedPriceInr && (
-                <span className="font-sans text-sm text-charcoal-400 line-through">
-                  {formatINR(product.basePriceInr)}
-                </span>
+              {getDiscountPercentage(product.basePriceInr, product.discountedPriceInr) !== null && (
+                <>
+                  <span className="font-sans text-sm text-charcoal-400 line-through">
+                    {formatINR(product.basePriceInr)}
+                  </span>
+                  <SaleBadge
+                    basePriceInr={product.basePriceInr}
+                    discountedPriceInr={product.discountedPriceInr}
+                  />
+                </>
               )}
-              <span className="text-xs font-sans text-charcoal-500 font-light ml-1">
+              <span className="text-xs font-sans text-charcoal-500 font-light">
                 (Inclusive of all taxes)
               </span>
             </div>
@@ -144,25 +161,13 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 <span className="text-xs font-sans font-medium uppercase tracking-wider text-charcoal-700 block mb-2">
                   Colour: <span className="font-normal text-rose-600">{selectedColor}</span>
                 </span>
-                <div className="flex items-center gap-2.5">
-                  {product.colors.map((c) => (
-                    <button
-                      key={c.name}
-                      onClick={() => setSelectedColor(c.name)}
-                      className={`relative w-7 h-7 rounded-full border-2 transition-transform ${
-                        selectedColor === c.name
-                          ? "border-rose-500 scale-110 shadow-xs"
-                          : "border-white hover:scale-105"
-                      }`}
-                      style={{ backgroundColor: c.hex }}
-                      title={c.name}
-                    >
-                      {selectedColor === c.name && (
-                        <Check className="w-3.5 h-3.5 text-white absolute inset-0 m-auto drop-shadow-md" />
-                      )}
-                    </button>
-                  ))}
-                </div>
+                <ColorSwatchPicker
+                  colors={product.colors}
+                  selectedColor={selectedColor}
+                  onSelect={setSelectedColor}
+                  size="sm"
+                  ringOffsetClass="ring-offset-white"
+                />
               </div>
             )}
 

@@ -44,7 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizes = {
-      sm: "text-xs tracking-wider uppercase px-4 py-2 rounded-md gap-1.5 h-8",
+      sm: "text-xs tracking-subtle px-4 py-2 rounded-md gap-1.5 h-8",
       md: "text-sm tracking-subtle px-6 py-2.5 rounded-DEFAULT gap-2 h-11",
       lg: "text-base tracking-subtle px-8 py-3.5 rounded-md gap-2.5 h-13",
       icon: "p-2 rounded-full h-10 w-10 flex items-center justify-center",

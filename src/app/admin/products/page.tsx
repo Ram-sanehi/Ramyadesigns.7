@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { uploadImageToStorage } from "@/lib/storage";
+import { safeGetStorageArray, safeSetStorageJSON } from "@/lib/localStorage";
 import {
   Search,
   Plus,
@@ -87,24 +88,32 @@ export default function AdminProductsPage() {
 
   // Load from localStorage on mount
   useEffect(() => {
-    try {
-      const storedProds = localStorage.getItem("ramya_products");
-      if (storedProds) {
-        setProducts(JSON.parse(storedProds));
-      }
-      const storedCols = localStorage.getItem("ramya_collections");
-      if (storedCols) {
-        setCollections(JSON.parse(storedCols));
-      }
-    } catch {}
+    const storedProds = safeGetStorageArray<Product>("ramya_products", (item) =>
+      item && typeof item === "object" && typeof (item as Product).id === "string"
+        ? (item as Product)
+        : null
+    );
+    if (storedProds.length > 0) {
+      setProducts(storedProds);
+    }
+
+    const storedCols = safeGetStorageArray<Collection>("ramya_collections", (item) =>
+      item && typeof item === "object" && typeof (item as Collection).id === "string"
+        ? (item as Collection)
+        : null
+    );
+    if (storedCols.length > 0) {
+      setCollections(storedCols);
+    }
   }, []);
 
   const saveProductsToStorage = (updated: Product[]) => {
     setProducts(updated);
-    try {
-      localStorage.setItem("ramya_products", JSON.stringify(updated));
-      window.dispatchEvent(new Event("storage"));
-    } catch {}
+    if (safeSetStorageJSON("ramya_products", updated) && typeof window !== "undefined") {
+      try {
+        window.dispatchEvent(new Event("storage"));
+      } catch {}
+    }
   };
 
   // Open Create Modal
@@ -454,7 +463,7 @@ export default function AdminProductsPage() {
         <div className="flex items-center gap-3">
           <Link href="/shop" target="_blank">
             <Button variant="secondary" size="sm" rightIcon={<ExternalLink className="w-3.5 h-3.5" />}>
-              Boutique Shop
+              Shop
             </Button>
           </Link>
           <Button

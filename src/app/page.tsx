@@ -1,4 +1,6 @@
 import React from "react";
+import type { Metadata } from "next";
+import { createPageMetadata, SITE_NAME } from "@/lib/seo";
 import { HeroSection } from "@/components/home/HeroSection";
 import { NewArrivalsSection } from "@/components/home/NewArrivalsSection";
 import { HowBespokeWorks } from "@/components/home/HowBespokeWorks";
@@ -6,6 +8,14 @@ import { InstagramGrid } from "@/components/home/InstagramGrid";
 import { CustomerReviews } from "@/components/home/CustomerReviews";
 import { OurStoryTeaser } from "@/components/home/OurStoryTeaser";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
+
+export const metadata: Metadata = createPageMetadata({
+  title: `${SITE_NAME} | Handmade Designer Dresses & Custom Tailoring`,
+  description:
+    "Handmade designer dresses, festive silk gowns, and bridal party outfits tailored to your exact measurements with pure silks, delicate handwork, and free delivery across India.",
+  path: "/",
+  absoluteTitle: true,
+});
 
 export default function HomePage() {
   return (

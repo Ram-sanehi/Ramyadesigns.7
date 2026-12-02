@@ -10,6 +10,14 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { AuthGateModal } from "@/components/auth/AuthGateModal";
 import { OrganizationJsonLd } from "@/components/seo/JsonLd";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
+import {
+  buildAbsoluteUrl,
+  DEFAULT_OG_IMAGE,
+  getSiteUrl,
+  SITE_NAME,
+} from "@/lib/seo";
+
+const siteUrl = getSiteUrl();
 
 export const viewport: Viewport = {
   themeColor: "#F4C2D0",
@@ -19,10 +27,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ramyadesigns.com"),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Ramya Designs Studio | Handmade Designer Dresses & Custom Tailoring",
-    template: "%s | Ramya Designs Studio",
+    default: `${SITE_NAME} | Handmade Designer Dresses & Custom Tailoring`,
+    template: `%s | ${SITE_NAME}`,
   },
   description:
     "Ramya Designs Studio is a warm atelier crafting made-to-fit dresses, festive gowns, and wedding party outfits with pure silks, delicate handwork, and personal care.",
@@ -37,20 +45,23 @@ export const metadata: Metadata = {
     "Boutique Studio Mumbai",
     "Made to Measure Dresses",
   ],
-  authors: [{ name: "Ramya", url: "https://ramyadesigns.com/about" }],
+  authors: [{ name: "Ramya", url: buildAbsoluteUrl("/about") }],
   creator: "Ramya",
-  publisher: "Ramya Designs Studio",
+  publisher: SITE_NAME,
+  alternates: {
+    canonical: buildAbsoluteUrl("/"),
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://ramyadesigns.com",
-    siteName: "Ramya Designs Studio",
-    title: "Ramya Designs Studio | Handmade Designer Dresses & Custom Tailoring",
+    url: buildAbsoluteUrl("/"),
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} | Handmade Designer Dresses & Custom Tailoring`,
     description:
       "Handmade dresses, pure Mulberry silks, and custom-fit outfits stitched with love and care.",
     images: [
       {
-        url: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1200&q=85",
+        url: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
         alt: "Ramya Designs Handmade Dress",
@@ -59,12 +70,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ramya Designs Studio | Handmade Designer Dresses & Custom Tailoring",
+    title: `${SITE_NAME} | Handmade Designer Dresses & Custom Tailoring`,
     description:
       "Handmade dresses, Mulberry silks, and custom-fit outfits crafted by Ramya.",
-    images: [
-      "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1200&q=85",
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
   icons: {
     icon: [
@@ -116,7 +125,7 @@ export default function RootLayout({
             <WishlistProvider>
               <AuthProvider>
                 <Navbar />
-                <main id="main-content" className="flex-1 w-full focus:outline-none">
+                <main id="main-content" className="flex-1 w-full scroll-mt-28 focus:outline-none">
                   {children}
                 </main>
                 <CartDrawer />

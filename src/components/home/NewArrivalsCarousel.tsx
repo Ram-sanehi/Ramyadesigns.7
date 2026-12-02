@@ -7,7 +7,8 @@ import { NEW_ARRIVALS } from "@/lib/data";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { formatINR } from "@/lib/utils";
+import { formatINR, getDiscountPercentage } from "@/lib/utils";
+import { SaleBadge } from "@/components/products/SaleBadge";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/components/ui/Toast";
@@ -46,6 +47,7 @@ export const NewArrivalsCarousel: React.FC = () => {
       slug: dress.slug,
       image: dress.images[0].imageUrl,
       size: "M", // Default standard size for quick add; can be customized on product page
+      color: dress.colors?.[0]?.name,
       priceInr: dress.discountedPriceInr || dress.basePriceInr,
       quantity: 1,
       maxStock: 5,
@@ -131,7 +133,7 @@ export const NewArrivalsCarousel: React.FC = () => {
                   {/* Portrait Image Container */}
                   <Link
                     href={`/dresses/${dress.slug}`}
-                    className="relative aspect-[3/4] w-full overflow-hidden bg-tulip-100/40 block"
+                    className="relative aspect-[4/5] w-full overflow-hidden bg-[#FFF8F8] block"
                   >
                     <Image
                       src={dress.images[0].imageUrl}
@@ -210,21 +212,31 @@ export const NewArrivalsCarousel: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-tulip-100 flex items-center justify-between">
-                      <div className="flex items-baseline gap-2">
+                    <div className="mt-4 pt-3 border-t border-tulip-100 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-baseline gap-1.5">
                         <span className="font-serif text-lg font-medium text-charcoal-900">
-                          {formatINR(dress.discountedPriceInr || dress.basePriceInr)}
+                          {formatINR(
+                            getDiscountPercentage(dress.basePriceInr, dress.discountedPriceInr) !== null
+                              ? dress.discountedPriceInr!
+                              : dress.basePriceInr
+                          )}
                         </span>
-                        {dress.discountedPriceInr && (
+                        {getDiscountPercentage(dress.basePriceInr, dress.discountedPriceInr) !== null && (
                           <span className="font-sans text-xs text-charcoal-400 line-through">
                             {formatINR(dress.basePriceInr)}
                           </span>
                         )}
                       </div>
 
-                      <span className="text-[11px] font-sans text-charcoal-500 bg-tulip-50 border border-tulip-200/60 px-2 py-0.5 rounded-sm">
-                        Made-to-Measure
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <SaleBadge
+                          basePriceInr={dress.basePriceInr}
+                          discountedPriceInr={dress.discountedPriceInr}
+                        />
+                        <span className="text-[11px] font-sans text-charcoal-500 bg-tulip-50 border border-tulip-200/60 px-2 py-0.5 rounded-sm">
+                          Made-to-Measure
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>

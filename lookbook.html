@@ -30,7 +30,7 @@
       --radius: 18px;
       --radius-sm: 12px;
       --radius-pill: 9999px;
-      --header-height: 76px;
+      --header-height: 80px;
       --shadow-soft: 0 10px 30px -10px rgba(176, 77, 108, 0.12), 0 4px 12px rgba(74, 59, 64, 0.04);
       --shadow-lg: 0 20px 48px -12px rgba(176, 77, 108, 0.22), 0 6px 18px rgba(74, 59, 64, 0.06);
       --font-serif: 'Cormorant Garamond', Georgia, serif;
@@ -47,6 +47,7 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 100px;
       background-color: var(--bg-color);
       color: var(--text-color);
       font-family: var(--font-sans);
@@ -54,6 +55,10 @@
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+    }
+
+    section[id] {
+      scroll-margin-top: 100px;
     }
 
     body {
@@ -687,8 +692,7 @@
       font-family: var(--font-sans);
       font-size: 0.78rem;
       font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
       box-shadow: 0 4px 14px rgba(176, 77, 108, 0.28);
       transition: background-color var(--transition-base),
                   transform var(--transition-base),
@@ -977,8 +981,7 @@
       font-family: var(--font-sans);
       font-size: 0.82rem;
       font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
       transition: all var(--transition-base);
     }
 
@@ -1378,8 +1381,7 @@
       font-family: var(--font-sans);
       font-size: 0.82rem;
       font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
       box-shadow: 0 8px 24px rgba(176, 77, 108, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.2);
       transition: all var(--transition-base);
@@ -1603,7 +1605,7 @@
             <p class="story-paragraph">
               Ramya Designs Studio was founded with a simple wish: to bring back the warmth of thoughtful, personal tailoring. Every dress is created in our studio using pure Mulberry silks, breathable handloom weaves, and delicate needlework that feels soft against your skin and fits you like a dream.
             </p>
-            <a href="http://localhost:3000/about" class="story-link">
+            <a href="/about" class="story-link">
               <span>Read our story</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1693,7 +1695,7 @@
           <!-- Social Icons -->
           <div class="footer-social-icons">
             <!-- Instagram -->
-            <a href="https://www.instagram.com/ramyadesigns_7?cplk=ZnM1czhub2x2ZW9u" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Follow us on Instagram">
+            <a href="https://www.instagram.com/ramyadesigns__7" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Follow us on Instagram">
               <svg viewBox="0 0 24 24">
                 <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
               </svg>

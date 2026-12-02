@@ -18,6 +18,8 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ALTERATIONS_COPY } from "@/config/content";
+import { SearchModal } from "@/components/navigation/SearchModal";
 
 const NAV_LINKS = [
   { label: "Shop", href: "/shop" },
@@ -31,10 +33,9 @@ export const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
 
   const pathname = usePathname();
-  const { itemCount: cartCount, openCart } = useCart();
+  const { itemCount: cartCount, openCart, isCartOpen } = useCart();
   const { itemCount: wishlistCount } = useWishlist();
 
   // Check scroll position to toggle transparent vs blush-white glassmorphism
@@ -83,15 +84,15 @@ export const Navbar: React.FC = () => {
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-40 transition-all duration-500",
+          "fixed top-0 left-0 right-0 z-40 h-20 flex items-center border-b transition-colors duration-500",
           isScrolled
-            ? "bg-blush-50/90 backdrop-blur-md shadow-soft border-b border-tulip-200/50 py-3.5"
+            ? "bg-blush-50/90 backdrop-blur-md shadow-soft border-tulip-200/50"
             : isHeroPage
-            ? "bg-gradient-to-b from-charcoal-900/30 via-charcoal-900/10 to-transparent text-white py-5"
-            : "bg-blush-50/80 backdrop-blur-sm border-b border-tulip-200/40 py-4"
+            ? "bg-gradient-to-b from-charcoal-900/30 via-charcoal-900/10 to-transparent text-white border-transparent"
+            : "bg-blush-50/80 backdrop-blur-sm border-tulip-200/40"
         )}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           {/* Left: Brand Identity */}
           <div className="flex items-center gap-4">
             <button
@@ -176,7 +177,10 @@ export const Navbar: React.FC = () => {
           <div className="flex items-center gap-1 sm:gap-2">
             {/* Search Trigger */}
             <button
+              type="button"
               onClick={() => setSearchOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={searchOpen}
               className={cn(
                 "p-2 rounded-full transition-colors",
                 !isScrolled && isHeroPage
@@ -201,7 +205,10 @@ export const Navbar: React.FC = () => {
             >
               <Heart className="w-5 h-5 stroke-[1.5]" />
               {wishlistCount > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-500 text-white font-sans text-[10px] font-medium flex items-center justify-center animate-scale-in">
+                <span
+                  aria-live="polite"
+                  className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white font-sans text-[10px] font-medium flex items-center justify-center leading-none"
+                >
                   {wishlistCount}
                 </span>
               )}
@@ -209,7 +216,10 @@ export const Navbar: React.FC = () => {
 
             {/* Cart Drawer Trigger */}
             <button
+              type="button"
               onClick={openCart}
+              aria-haspopup="dialog"
+              aria-expanded={isCartOpen}
               className={cn(
                 "relative p-2 rounded-full transition-colors",
                 !isScrolled && isHeroPage
@@ -220,7 +230,10 @@ export const Navbar: React.FC = () => {
             >
               <ShoppingBag className="w-5 h-5 stroke-[1.5]" />
               {cartCount > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-deep-rose-800 text-blush-50 font-sans text-[10px] font-medium flex items-center justify-center animate-scale-in">
+                <span
+                  aria-live="polite"
+                  className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white font-sans text-[10px] font-medium flex items-center justify-center leading-none"
+                >
                   {cartCount}
                 </span>
               )}
@@ -342,7 +355,7 @@ export const Navbar: React.FC = () => {
                   <span>Account & Order History</span>
                 </Link>
                 <div className="text-[11px] font-sans text-charcoal-500 px-3">
-                  Handmade dresses stitched with love in India. Custom fit & easy alterations.
+                  Handmade dresses stitched with love in India. {ALTERATIONS_COPY}
                 </div>
               </div>
             </motion.div>
@@ -351,73 +364,7 @@ export const Navbar: React.FC = () => {
       </AnimatePresence>
 
       {/* Quick Search Modal */}
-      <AnimatePresence>
-        {searchOpen && (
-          <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSearchOpen(false)}
-              className="fixed inset-0 bg-charcoal-900/40 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="relative w-full max-w-xl bg-blush-50 rounded-2xl shadow-elevated border border-tulip-200 p-6 z-10"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="font-serif text-xl text-charcoal-900">
-                  Search Dresses
-                </span>
-                <button
-                  onClick={() => setSearchOpen(false)}
-                  className="p-1 rounded-full text-charcoal-400 hover:text-charcoal-800 transition-colors"
-                  aria-label="Close search"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <div className="relative">
-                <Search className="w-5 h-5 absolute left-3.5 top-3.5 text-rose-400" />
-                <input
-                  type="text"
-                  placeholder="Search dresses, party wear, fabrics, collections..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  autoFocus
-                  className="w-full pl-11 pr-4 py-3 bg-white rounded-xl border border-rose-200 focus:outline-none focus:border-rose-500 text-sm font-sans text-charcoal-900 shadow-xs"
-                />
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2 text-xs font-sans text-charcoal-600">
-                {["Bridal Outfits", "Party Wear", "Festive Silks", "Velvet Rose", "Everyday Dresses"].map((tag) => {
-                  const categoryTarget =
-                    tag === "Bridal Outfits"
-                      ? "Bridal"
-                      : tag === "Party Wear"
-                      ? "Party Wear"
-                      : tag === "Festive Silks"
-                      ? "Festive"
-                      : tag === "Everyday Dresses"
-                      ? "Everyday"
-                      : "All";
-                  return (
-                    <Link
-                      key={tag}
-                      href={`/shop?category=${encodeURIComponent(categoryTarget)}`}
-                      onClick={() => setSearchOpen(false)}
-                      className="px-2.5 py-1 rounded-full bg-tulip-100/70 hover:bg-rose-100 text-rose-700 transition-colors"
-                    >
-                      {tag}
-                    </Link>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 };

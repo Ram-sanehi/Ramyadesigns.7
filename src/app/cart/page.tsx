@@ -9,6 +9,7 @@ import { DressSize } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { EmptyBagIllustration } from "@/components/ui/AtelierIllustrations";
+import { ALTERATIONS_COPY } from "@/config/content";
 import {
   Trash2,
   Plus,
@@ -111,7 +112,7 @@ export default function CartPage() {
 
         {items.length === 0 ? (
           /* Empty Bag State */
-          <div className="max-w-md mx-auto py-16 sm:py-20 text-center flex flex-col items-center">
+          <div className="max-w-xl mx-auto py-16 sm:py-20 text-center flex flex-col items-center">
             <div className="mb-6">
               <EmptyBagIllustration className="w-48 h-48 sm:w-56 sm:h-56" />
             </div>
@@ -121,20 +122,24 @@ export default function CartPage() {
             <p className="font-sans text-sm text-charcoal-500 mb-8 leading-relaxed font-light max-w-sm">
               You haven't added any dresses to your bag yet. Discover our handmade collections and find your favorite outfit.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto justify-center">
-              <Link href="/shop">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+              <Link href="/shop" className="w-full sm:w-auto">
                 <Button
                   variant="primary"
                   size="lg"
                   rightIcon={<ArrowRight className="w-4 h-4" />}
-                  className="w-full sm:w-auto shadow-elevated"
+                  className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap shadow-elevated"
                 >
-                  Explore Studio Shop
+                  Explore Shop
                 </Button>
               </Link>
-              <Link href="/shop?category=Bridal">
-                <Button variant="secondary" size="lg" className="w-full sm:w-auto">
-                  Browse Bridal & Festive
+              <Link href="/shop?category=bridal-festive" className="w-full sm:w-auto">
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+                >
+                  Browse Bridal &amp; Festive
                 </Button>
               </Link>
             </div>
@@ -170,7 +175,7 @@ export default function CartPage() {
                     <div className="flex gap-4 sm:gap-6 items-center flex-1">
                       <Link
                         href={`/product/${item.slug}`}
-                        className="relative w-24 h-32 sm:w-28 sm:h-36 rounded-2xl overflow-hidden bg-tulip-100/50 shrink-0 border border-tulip-200"
+                        className="relative aspect-[4/5] w-24 sm:w-28 rounded-2xl overflow-hidden bg-[#FFF8F8] shrink-0 border border-tulip-200"
                       >
                         <Image
                           src={item.image}
@@ -189,25 +194,36 @@ export default function CartPage() {
                         </Link>
 
                         {/* Size Selection */}
-                        <div className="flex items-center gap-2 text-xs font-sans text-charcoal-600">
-                          <span className="font-medium">Tailored Size:</span>
-                          <select
-                            value={item.size}
-                            onChange={(e) =>
-                              updateItemSize(item.id, e.target.value as DressSize)
-                            }
-                            className="bg-white border border-rose-200 rounded-lg px-2.5 py-1 text-xs font-medium text-charcoal-900 focus:outline-none focus:border-rose-500 shadow-xs"
-                          >
-                            {SIZES.map((sz) => (
-                              <option key={sz} value={sz}>
-                                {sz}
-                              </option>
-                            ))}
-                          </select>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-sans text-charcoal-600">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">Tailored Size:</span>
+                            <select
+                              value={item.size}
+                              onChange={(e) =>
+                                updateItemSize(item.id, e.target.value as DressSize)
+                              }
+                              className="bg-white border border-rose-200 rounded-lg px-2.5 py-1 text-xs font-medium text-charcoal-900 focus:outline-none focus:border-rose-500 shadow-xs"
+                            >
+                              {SIZES.map((sz) => (
+                                <option key={sz} value={sz}>
+                                  {sz}
+                                </option>
+                              ))}
+                            </select>
 
-                          {item.size === "Custom" && (
-                            <span className="text-[10px] uppercase font-sans tracking-wider text-rose-600 font-semibold bg-tulip-100 px-2 py-0.5 rounded-full">
-                              Bespoke
+                            {item.size === "Custom" && (
+                              <span className="text-[10px] uppercase font-sans tracking-wider text-rose-600 font-semibold bg-tulip-100 px-2 py-0.5 rounded-full">
+                                Bespoke
+                              </span>
+                            )}
+                          </div>
+
+                          {item.color && (
+                            <span className="font-sans text-xs text-charcoal-600">
+                              Color:{" "}
+                              <span className="font-medium text-charcoal-900">
+                                {item.color}
+                              </span>
                             </span>
                           )}
                         </div>
@@ -284,7 +300,7 @@ export default function CartPage() {
                       Master Tailoring
                     </span>
                     <span className="text-charcoal-500">
-                      Complimentary fit alteration
+                      {ALTERATIONS_COPY}
                     </span>
                   </div>
                 </div>
@@ -429,7 +445,7 @@ export default function CartPage() {
                   </Link>
 
                   <p className="text-center text-[11px] font-sans text-charcoal-400 mt-3">
-                    Authentication required only at checkout.
+                    Sign in at checkout or continue as a guest.
                   </p>
                 </div>
               </div>

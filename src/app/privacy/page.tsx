@@ -3,12 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ShieldCheck, Lock, Eye, ArrowLeft, Mail, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Ramya Designs",
+export const metadata: Metadata = createPageMetadata({
+  title: "Privacy Policy",
   description:
     "Learn how Ramya Designs protects your personal data, made-to-measure body measurements, and payment information.",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPolicyPage() {
   return (

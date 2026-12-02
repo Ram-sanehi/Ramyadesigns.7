@@ -2,6 +2,7 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { ALL_COLLECTIONS, ALL_PRODUCTS } from "@/lib/data";
 import { CollectionShowcase } from "@/components/collections/CollectionShowcase";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 interface Props {
@@ -13,15 +14,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const collection = ALL_COLLECTIONS.find((c) => c.slug === slug);
 
   if (!collection) {
-    return {
-      title: "Collection Not Found | Ramya Designs",
-    };
+    return createPageMetadata({
+      title: "Collection Not Found",
+      description: "The requested dress collection could not be found.",
+      path: `/collections/${slug}`,
+      index: false,
+    });
   }
 
-  return {
-    title: `${collection.title} | Ramya Designs`,
+  return createPageMetadata({
+    title: collection.title,
     description: collection.description,
-  };
+    path: `/collections/${collection.slug}`,
+    images: collection.bannerImageUrl
+      ? [{ url: collection.bannerImageUrl, alt: collection.title }]
+      : undefined,
+  });
 }
 
 export function generateStaticParams() {

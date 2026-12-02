@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { SlideUp, FadeIn } from "@/components/ui/Motion";
 import { Sparkles, Scissors, Feather, HeartHandshake, ArrowRight } from "lucide-react";
+import { IMAGES } from "@/constants/images";
 
 export const BrandStoryStrip: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ export const BrandStoryStrip: React.FC = () => {
           <SlideUp delay={0.1}>
             <div className="relative aspect-[4/5] sm:aspect-[3/4] w-full rounded-3xl overflow-hidden bg-tulip-100 shadow-card border border-tulip-200">
               <Image
-                src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1200&q=85"
+                src={IMAGES.studio.artisanWorkshop}
                 alt="Ramya Designs Studio Craftsmanship"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -100,7 +101,7 @@ export const BrandStoryStrip: React.FC = () => {
               <div className="flex sm:flex-col items-center sm:items-start gap-3">
                 <div className="relative w-14 h-14 sm:w-full sm:h-24 rounded-xl overflow-hidden shrink-0 border border-tulip-200">
                   <Image
-                    src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=400&q=80"
+                    src={IMAGES.studio.tailoringDetail}
                     alt="Artisanal Needlework"
                     fill
                     className="object-cover"

@@ -1,11 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
+import { IMAGES } from "@/constants/images";
+import { safeGetStorageArray, safeSetStorageJSON } from "@/lib/localStorage";
+import {
+  CONTENT_CONFIG,
+  SHOW_VALET_PARKING,
+  SOCIAL_LINKS,
+  ALTERATIONS_COPY,
+} from "@/config/content";
 import {
   MapPin,
   Phone,
@@ -38,71 +46,229 @@ const FAQS = [
   },
   {
     q: "Do you ship internationally?",
-    a: "Yes. Ramya Designs Studio delivers worldwide via DHL Express. International orders arrive within 5 to 8 business days and are packed in our signature pink gift boxes with care guides.",
+    a: "Yes. Ramya Designs Studio delivers worldwide via express courier partners. International orders arrive within 5 to 8 business days and are packed in our signature gift boxes with care guides.",
   },
   {
     q: "What is your policy on fittings and alterations?",
-    a: "We offer 1 free alteration on every dress within 7 days of delivery. We arrange doorstep pickup and adjust the fit so it feels just right on you.",
+    a: `${ALTERATIONS_COPY} We arrange doorstep pickup and adjust the fit so your dress feels just right on you.`,
   },
 ];
+
+const STUDIO_FULL_ADDRESS = CONTENT_CONFIG.studio.address.full;
+const GOOGLE_MAPS_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+  STUDIO_FULL_ADDRESS
+)}`;
+const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(
+  STUDIO_FULL_ADDRESS
+)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+
+interface StudioStatus {
+  isOpen: boolean;
+  text: string;
+}
+
+function getStudioStatus(): StudioStatus {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kolkata",
+      weekday: "short",
+      hour: "numeric",
+      minute: "numeric",
+      hourCycle: "h23",
+    }).formatToParts(new Date());
+
+    const map: Record<string, string> = {};
+    for (const p of parts) {
+      map[p.type] = p.value;
+    }
+
+    const weekday = map.weekday;
+    const hour = parseInt(map.hour || "0", 10);
+    const minute = parseInt(map.minute || "0", 10);
+
+    const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const dayIndex = WEEKDAYS.indexOf(weekday);
+    const totalMinutes = hour * 60 + minute;
+
+    // Studio hours: Tuesday to Sunday 11:00 AM to 7:30 PM (11:00 to 19:30). Monday is closed.
+    const OPEN_MINUTES = 11 * 60; // 11:00 AM = 660 min
+    const CLOSE_MINUTES = 19 * 60 + 30; // 7:30 PM = 1170 min
+    const isClosedDay = dayIndex === 1; // Monday (1) is closed
+
+    const isOpen = !isClosedDay && totalMinutes >= OPEN_MINUTES && totalMinutes < CLOSE_MINUTES;
+
+    if (isOpen) {
+      return { isOpen: true, text: "Open now" };
+    }
+
+    // Determine next opening day
+    let nextDayIndex = dayIndex;
+    if (!isClosedDay && totalMinutes < OPEN_MINUTES) {
+      // It is Tue-Sun before 11:00 AM -> opens today
+      nextDayIndex = dayIndex;
+    } else {
+      // Opens tomorrow or next open day
+      nextDayIndex = (dayIndex + 1) % 7;
+      // If next day is Monday (index 1), skip to Tuesday (index 2)
+      if (nextDayIndex === 1) {
+        nextDayIndex = 2;
+      }
+    }
+
+    const nextDayName = WEEKDAYS[nextDayIndex];
+    return {
+      isOpen: false,
+      text: `Closed now · Opens ${nextDayName} 11:00 AM`,
+    };
+  } catch {
+    return {
+      isOpen: false,
+      text: "Closed now · Opens Tue 11:00 AM",
+    };
+  }
+}
+
+const INQUIRY_OPTIONS = [
+  "Bridal",
+  "Festive",
+  "Custom order",
+  "Order status",
+  "Other",
+] as const;
 
 export default function ContactPage() {
   const { toast } = useToast();
 
-  // Simplified Form State: Name, WhatsApp number, Message, and Send button
+  const [studioStatus, setStudioStatus] = useState<StudioStatus>(() => getStudioStatus());
+
+  useEffect(() => {
+    // Keep studio open status synced in Asia/Kolkata timezone
+    setStudioStatus(getStudioStatus());
+    const interval = setInterval(() => {
+      setStudioStatus(getStudioStatus());
+    }, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Contact Form State: Name, WhatsApp number, Inquiry type, Message, WhatsApp consent
   const [name, setName] = useState("");
+  const [submittedName, setSubmittedName] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [inquiryType, setInquiryType] = useState("");
   const [message, setMessage] = useState("");
+  const [whatsappConsent, setWhatsappConsent] = useState(false);
   const [errors, setErrors] = useState<{
     name?: string;
     whatsappNumber?: string;
+    inquiryType?: string;
     message?: string;
+    whatsappConsent?: string;
   }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
+  const validateName = (val: string): string | undefined => {
+    const trimmed = val.trim();
+    if (!trimmed) return "Please enter your name.";
+    if (trimmed.length < 2) return "Name must be at least 2 characters.";
+    return undefined;
+  };
+
+  const validateWhatsappNumber = (val: string): string | undefined => {
+    const trimmed = val.trim();
+    if (!trimmed) return "Please enter your WhatsApp number.";
+    if (/[a-zA-Z]/.test(trimmed)) {
+      return "Please enter a valid phone number using digits only.";
+    }
+    const digits = trimmed.replace(/\D/g, "");
+    const indianMobileDigits =
+      digits.startsWith("91") && digits.length === 12 ? digits.slice(2) : digits;
+
+    if (indianMobileDigits.length === 10) {
+      if (!/^[6-9]\d{9}$/.test(indianMobileDigits)) {
+        return "Indian mobile numbers must be 10 digits starting with 6, 7, 8, or 9.";
+      }
+      return undefined;
+    }
+
+    if (trimmed.startsWith("+") && digits.length >= 10 && digits.length <= 15) {
+      return undefined;
+    }
+
+    return "Please enter a valid 10-digit WhatsApp number (e.g. +91 98765 43210).";
+  };
+
+  const validateInquiryType = (val: string): string | undefined => {
+    if (!val) return "Please select an inquiry type.";
+    return undefined;
+  };
+
+  const validateMessage = (val: string): string | undefined => {
+    const trimmed = val.trim();
+    if (!trimmed) return "Please write a message.";
+    if (trimmed.length < 10) {
+      return "Please enter at least 10 characters so our team can assist you.";
+    }
+    return undefined;
+  };
+
+  const validateWhatsappConsent = (checked: boolean): string | undefined => {
+    if (!checked) {
+      return "Please agree to receive WhatsApp replies about your inquiry.";
+    }
+    return undefined;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const newErrors: { name?: string; whatsappNumber?: string; message?: string } = {};
-    if (!name.trim()) newErrors.name = "Please enter your name";
-    if (!whatsappNumber.trim()) newErrors.whatsappNumber = "Please enter your WhatsApp number";
-    if (!message.trim()) newErrors.message = "Please write a message";
+    const newErrors = {
+      name: validateName(name),
+      whatsappNumber: validateWhatsappNumber(whatsappNumber),
+      inquiryType: validateInquiryType(inquiryType),
+      message: validateMessage(message),
+      whatsappConsent: validateWhatsappConsent(whatsappConsent),
+    };
 
-    if (Object.keys(newErrors).length > 0) {
+    const hasErrors = Object.values(newErrors).some(Boolean);
+    if (hasErrors) {
       setErrors(newErrors);
       toast({
-        title: "Required Fields Missing",
-        message: "Please complete all fields to send your message.",
+        title: "Please Check the Form",
+        message: "Please fix the highlighted fields below to send your inquiry.",
         type: "error",
       });
       return;
     }
 
+    const cleanName = name.trim();
     setErrors({});
     setIsSubmitting(true);
 
-    try {
-      const inquiry = {
-        name,
-        whatsappNumber,
-        message,
-        createdAt: new Date().toISOString(),
-      };
-      const existing = localStorage.getItem("ramya_contact_messages");
-      const list = existing ? JSON.parse(existing) : [];
-      list.unshift(inquiry);
-      localStorage.setItem("ramya_contact_messages", JSON.stringify(list));
-    } catch {}
+    const inquiry = {
+      name: cleanName,
+      whatsappNumber: whatsappNumber.trim(),
+      inquiryType,
+      message: message.trim(),
+      whatsappConsent,
+      createdAt: new Date().toISOString(),
+    };
+    const existingList = safeGetStorageArray<Record<string, unknown>>(
+      "ramya_contact_messages",
+      (item) => (item && typeof item === "object" ? (item as Record<string, unknown>) : null)
+    );
+    existingList.unshift(inquiry);
+    safeSetStorageJSON("ramya_contact_messages", existingList);
 
     setTimeout(() => {
       setIsSubmitting(false);
+      setSubmittedName(cleanName);
       setSubmitted(true);
       toast({
         title: "Message Sent",
-        message: "Thank you! Our studio team will reply on WhatsApp within 24 hours.",
+        message: `Thanks, ${cleanName}! Our team will reply on WhatsApp within 24 hours.`,
         type: "success",
       });
     }, 500);
@@ -110,8 +276,11 @@ export default function ContactPage() {
 
   const handleResetForm = () => {
     setName("");
+    setSubmittedName("");
     setWhatsappNumber("");
+    setInquiryType("");
     setMessage("");
+    setWhatsappConsent(false);
     setErrors({});
     setSubmitted(false);
   };
@@ -173,12 +342,12 @@ export default function ContactPage() {
                   WhatsApp Number
                 </span>
                 <a
-                  href="https://wa.me/919214517402?text=Hello%20Ramya%20Designs%20Studio,%20I%20would%20like%20to%20inquire%20about%20a%20dress%20and%20studio%20fitting."
+                  href={`${SOCIAL_LINKS.whatsapp.url}?text=Hello%20Ramya%20Designs%20Studio,%20I%20would%20like%20to%20inquire%20about%20a%20dress%20and%20studio%20fitting.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-mono text-lg font-medium text-charcoal-900 hover:text-rose-600 transition-colors block"
                 >
-                  +91 92145 17402
+                  {SOCIAL_LINKS.whatsapp.handle}
                 </a>
                 <p className="font-sans text-xs text-charcoal-500 mt-1">
                   Styling advice, photos &amp; sketches
@@ -189,7 +358,7 @@ export default function ContactPage() {
             {/* Softer Rose-toned WhatsApp Button */}
             <div className="p-6 pt-2">
               <a
-                href="https://wa.me/919214517402?text=Hello%20Ramya%20Designs%20Studio,%20I%20would%20like%20to%20inquire%20about%20a%20dress%20and%20studio%20fitting."
+                href={`${SOCIAL_LINKS.whatsapp.url}?text=Hello%20Ramya%20Designs%20Studio,%20I%20would%20like%20to%20inquire%20about%20a%20dress%20and%20studio%20fitting.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-full bg-rose-500 hover:bg-rose-600 active:bg-rose-700 text-white font-sans text-xs font-semibold shadow-soft hover:shadow-card transition-all group"
@@ -223,7 +392,7 @@ export default function ContactPage() {
             </div>
             <div className="mt-4 pt-3 border-t border-tulip-100 flex items-center justify-between text-xs font-sans text-charcoal-500">
               <span>Response Time</span>
-              <span className="font-medium text-rose-600">Reply within 24 hours</span>
+              <span className="font-medium text-charcoal-800">Within 1 business day</span>
             </div>
           </div>
         </div>
@@ -245,7 +414,7 @@ export default function ContactPage() {
               {/* Studio Photo Banner */}
               <div className="relative h-48 w-full rounded-2xl overflow-hidden border border-tulip-200">
                 <Image
-                  src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=1200&q=85"
+                  src={IMAGES.studio.exterior}
                   alt="Ramya Designs Studio Kala Ghoda Mumbai"
                   fill
                   className="object-cover"
@@ -295,42 +464,72 @@ export default function ContactPage() {
               </div>
             </div>
 
-            {/* STYLED MAP EMBED */}
+            {/* REAL GOOGLE MAPS EMBED */}
             <div className="bg-white rounded-3xl border border-tulip-200 shadow-soft overflow-hidden">
-              <div className="relative h-56 w-full bg-tulip-100/60 flex items-center justify-center overflow-hidden">
-                <div className="absolute inset-0 bg-[radial-gradient(#F4C2D0_1px,transparent_1px)] [background-size:16px_16px] opacity-70" />
-                <div className="absolute w-full h-8 bg-rose-200/40 -rotate-12 top-16" />
-                <div className="absolute w-8 h-full bg-tulip-200/40 left-1/3" />
-                <div className="absolute w-full h-4 bg-rose-100/50 rotate-45 bottom-12" />
+              <div className="relative">
+                {/* Responsive Map Container */}
+                <div className="relative h-64 sm:h-72 w-full bg-tulip-50 overflow-hidden">
+                  <iframe
+                    title="Ramya Designs Studio Location"
+                    src={GOOGLE_MAPS_EMBED_URL}
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    allowFullScreen
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
 
-                <div className="relative z-10 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-rose-200 shadow-soft text-center max-w-xs mx-4">
-                  <div className="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center mx-auto mb-2 shadow-xs">
-                    <MapPin className="w-4 h-4" />
+                {/* Studio Location Card: In-flow cleanly below map on mobile to avoid broken overlap, floating overlay on desktop */}
+                <div className="p-4 sm:p-0 sm:absolute sm:top-3 sm:left-3 sm:max-w-[280px] z-10">
+                  <div className="bg-white/95 backdrop-blur-md p-3.5 rounded-2xl border border-rose-200 shadow-soft">
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+                        <MapPin className="w-4 h-4" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-serif text-sm font-semibold text-charcoal-900 leading-snug">
+                          Ramya Designs Studio
+                        </h4>
+                        <p className="text-[11px] font-sans text-charcoal-600 mt-0.5 leading-tight">
+                          Studio 4, Rampart Row, Kala Ghoda, Mumbai
+                        </p>
+                        <a
+                          href={GOOGLE_MAPS_DIRECTIONS_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-rose-600 hover:text-rose-700 hover:underline"
+                        >
+                          <Navigation className="w-3.5 h-3.5" />
+                          <span>Get Directions in Google Maps →</span>
+                        </a>
+                      </div>
+                    </div>
                   </div>
-                  <h4 className="font-serif text-sm font-semibold text-charcoal-900">
-                    Ramya Designs Studio
-                  </h4>
-                  <p className="text-[11px] font-sans text-charcoal-600 mt-0.5">
-                    Rampart Row, Kala Ghoda, Mumbai
-                  </p>
-                  <a
-                    href="https://maps.google.com/?q=Kala+Ghoda+Fort+Mumbai"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-sans font-semibold text-rose-600 hover:text-rose-700 hover:underline"
-                  >
-                    <Navigation className="w-3.5 h-3.5" />
-                    <span>Get Directions in Google Maps →</span>
-                  </a>
                 </div>
               </div>
 
               <div className="p-4 bg-blush-50/70 border-t border-tulip-100 flex items-center justify-between text-xs font-sans text-charcoal-600">
-                <span className="flex items-center gap-1.5 text-[11px]">
-                  <Compass className="w-3.5 h-3.5 text-rose-500" />
-                  <span>Valet parking available on Rampart Row</span>
+                {SHOW_VALET_PARKING ? (
+                  <span className="flex items-center gap-1.5 text-[11px]">
+                    <Compass className="w-3.5 h-3.5 text-rose-500" />
+                    <span>Valet parking available on Rampart Row</span>
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1.5 text-[11px]">
+                    <MapPin className="w-3.5 h-3.5 text-rose-500" />
+                    <span>{CONTENT_CONFIG.studio.address.locality}</span>
+                  </span>
+                )}
+                <span
+                  suppressHydrationWarning
+                  className={`text-[11px] ${
+                    studioStatus.isOpen
+                      ? "font-semibold text-emerald-700"
+                      : "font-medium text-charcoal-500"
+                  }`}
+                >
+                  {studioStatus.text}
                 </span>
-                <span className="text-[11px] font-semibold text-emerald-700">Open Today</span>
               </div>
             </div>
 
@@ -347,37 +546,37 @@ export default function ContactPage() {
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <a
-                  href="https://www.instagram.com/ramyadesigns_7?cplk=ZnM1czhub2x2ZW9u"
+                  href={SOCIAL_LINKS.instagram.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex flex-col items-center justify-center p-3 rounded-2xl bg-blush-50/70 border border-tulip-200/80 hover:bg-rose-50 hover:border-rose-300 text-charcoal-800 hover:text-rose-600 transition-all group text-center"
                 >
                   <Instagram className="w-5 h-5 text-rose-500 mb-1.5 group-hover:scale-110 transition-transform" />
-                  <span className="font-sans text-xs font-medium">Instagram</span>
-                  <span className="font-sans text-[10px] text-charcoal-500 mt-0.5">@ramyadesigns_7</span>
+                  <span className="font-sans text-xs font-medium">{SOCIAL_LINKS.instagram.name}</span>
+                  <span className="font-sans text-[10px] text-charcoal-500 mt-0.5">{SOCIAL_LINKS.instagram.handle}</span>
                 </a>
                 <a
-                  href="https://www.facebook.com/share/1kbkGgDq1E/"
+                  href={SOCIAL_LINKS.facebook.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex flex-col items-center justify-center p-3 rounded-2xl bg-blush-50/70 border border-tulip-200/80 hover:bg-rose-50 hover:border-rose-300 text-charcoal-800 hover:text-rose-600 transition-all group text-center"
                 >
                   <Facebook className="w-5 h-5 text-rose-500 mb-1.5 group-hover:scale-110 transition-transform" />
-                  <span className="font-sans text-xs font-medium">Facebook</span>
-                  <span className="font-sans text-[10px] text-charcoal-500 mt-0.5">Ramya Designs</span>
+                  <span className="font-sans text-xs font-medium">{SOCIAL_LINKS.facebook.name}</span>
+                  <span className="font-sans text-[10px] text-charcoal-500 mt-0.5">{SOCIAL_LINKS.facebook.handle}</span>
                 </a>
                 <a
-                  href="https://youtube.com/@ramyadesigns.7?si=D_0GvdqF1telGqpd"
+                  href={SOCIAL_LINKS.youtube.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex flex-col items-center justify-center p-3 rounded-2xl bg-blush-50/70 border border-tulip-200/80 hover:bg-rose-50 hover:border-rose-300 text-charcoal-800 hover:text-rose-600 transition-all group text-center"
                 >
                   <Youtube className="w-5 h-5 text-rose-500 mb-1.5 group-hover:scale-110 transition-transform" />
-                  <span className="font-sans text-xs font-medium">YouTube</span>
-                  <span className="font-sans text-[10px] text-charcoal-500 mt-0.5">@ramyadesigns.7</span>
+                  <span className="font-sans text-xs font-medium">{SOCIAL_LINKS.youtube.name}</span>
+                  <span className="font-sans text-[10px] text-charcoal-500 mt-0.5">{SOCIAL_LINKS.youtube.handle}</span>
                 </a>
                 <a
-                  href="https://pin.it/2iaa196Wi"
+                  href={SOCIAL_LINKS.pinterest.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex flex-col items-center justify-center p-3 rounded-2xl bg-blush-50/70 border border-tulip-200/80 hover:bg-rose-50 hover:border-rose-300 text-charcoal-800 hover:text-rose-600 transition-all group text-center"
@@ -385,14 +584,14 @@ export default function ContactPage() {
                   <svg className="w-5 h-5 fill-current text-rose-500 mb-1.5 group-hover:scale-110 transition-transform" viewBox="0 0 24 24">
                     <path d="M12 0C5.373 0 0 5.372 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738a.36.36 0 0 1 .083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.631-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12 0-6.628-5.373-12-12-12z" />
                   </svg>
-                  <span className="font-sans text-xs font-medium">Pinterest</span>
-                  <span className="font-sans text-[10px] text-charcoal-500 mt-0.5">Ramya Designs</span>
+                  <span className="font-sans text-xs font-medium">{SOCIAL_LINKS.pinterest.name}</span>
+                  <span className="font-sans text-[10px] text-charcoal-500 mt-0.5">{SOCIAL_LINKS.pinterest.handle}</span>
                 </a>
               </div>
             </div>
           </div>
 
-          {/* RIGHT: SIMPLIFIED CONTACT FORM (Name, WhatsApp number, Message, Send button) */}
+          {/* RIGHT: CONTACT FORM (Name, WhatsApp number, Inquiry type, Message, Consent checkbox, Send button) */}
           <div className="lg:col-span-7 bg-white rounded-3xl border border-tulip-200 shadow-soft p-8 sm:p-12">
             {submitted ? (
               <div className="text-center py-10 space-y-5">
@@ -404,22 +603,30 @@ export default function ContactPage() {
                     Message Received
                   </span>
                   <h3 className="font-serif text-2xl sm:text-3xl text-charcoal-900">
-                    Thank you, {name}!
+                    Inquiry Sent
                   </h3>
-                  <p className="font-sans text-sm text-charcoal-600 max-w-md mx-auto leading-relaxed">
-                    We have received your message. Our studio tailoring team will reach out to you on WhatsApp at <strong className="text-charcoal-900">{whatsappNumber}</strong> within 24 hours.
+                  <p className="font-sans text-sm sm:text-base text-charcoal-700 max-w-md mx-auto leading-relaxed">
+                    Thanks, {submittedName}! Our team will reply on WhatsApp within 24 hours.
                   </p>
                 </div>
 
                 <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <Button variant="secondary" onClick={handleResetForm} className="w-full sm:w-auto">
-                    Send Another Message
-                  </Button>
-                  <Link href="/bespoke" className="w-full sm:w-auto">
-                    <Button variant="primary" rightIcon={<ArrowRight className="w-4 h-4" />} className="w-full">
-                      Custom Dress Wizard
+                  <Link href="/shop" className="w-full sm:w-auto">
+                    <Button
+                      variant="primary"
+                      rightIcon={<ArrowRight className="w-4 h-4" />}
+                      className="w-full"
+                    >
+                      Back to Shop
                     </Button>
                   </Link>
+                  <Button
+                    variant="secondary"
+                    onClick={handleResetForm}
+                    className="w-full sm:w-auto"
+                  >
+                    Send Another Message
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -439,51 +646,204 @@ export default function ContactPage() {
                 <div className="space-y-5">
                   {/* Field 1: Name */}
                   <Input
+                    id="contact-name"
                     label="Name *"
                     placeholder="e.g. Priya Sharma"
                     value={name}
                     onChange={(e) => {
-                      setName(e.target.value);
-                      if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                      const nextVal = e.target.value;
+                      setName(nextVal);
+                      if (errors.name) {
+                        setErrors((prev) => ({ ...prev, name: validateName(nextVal) }));
+                      }
                     }}
+                    onBlur={(e) => {
+                      setErrors((prev) => ({ ...prev, name: validateName(e.target.value) }));
+                    }}
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.name)}
                     error={errors.name}
                     required
                   />
 
                   {/* Field 2: WhatsApp number */}
                   <Input
+                    id="contact-whatsapp-number"
                     label="WhatsApp Number *"
+                    type="tel"
+                    inputMode="tel"
                     placeholder="e.g. +91 98765 43210"
                     value={whatsappNumber}
                     onChange={(e) => {
-                      setWhatsappNumber(e.target.value);
-                      if (errors.whatsappNumber) setErrors((prev) => ({ ...prev, whatsappNumber: undefined }));
+                      const nextVal = e.target.value;
+                      setWhatsappNumber(nextVal);
+                      if (errors.whatsappNumber) {
+                        setErrors((prev) => ({
+                          ...prev,
+                          whatsappNumber: validateWhatsappNumber(nextVal),
+                        }));
+                      }
                     }}
+                    onBlur={(e) => {
+                      setErrors((prev) => ({
+                        ...prev,
+                        whatsappNumber: validateWhatsappNumber(e.target.value),
+                      }));
+                    }}
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.whatsappNumber)}
                     error={errors.whatsappNumber}
                     helperText="We will message you back directly on WhatsApp."
                     required
                   />
 
-                  {/* Field 3: Message */}
+                  {/* Field 3: Inquiry type */}
+                  <div className="w-full flex flex-col gap-1.5 text-left">
+                    <label
+                      htmlFor="contact-inquiry-type"
+                      className="text-xs font-sans font-medium uppercase tracking-wider text-charcoal-700"
+                    >
+                      Inquiry type *
+                    </label>
+                    <div className="relative">
+                      <select
+                        id="contact-inquiry-type"
+                        value={inquiryType}
+                        onChange={(e) => {
+                          const nextVal = e.target.value;
+                          setInquiryType(nextVal);
+                          if (errors.inquiryType) {
+                            setErrors((prev) => ({
+                              ...prev,
+                              inquiryType: validateInquiryType(nextVal),
+                            }));
+                          }
+                        }}
+                        onBlur={(e) => {
+                          setErrors((prev) => ({
+                            ...prev,
+                            inquiryType: validateInquiryType(e.target.value),
+                          }));
+                        }}
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.inquiryType)}
+                        aria-describedby={
+                          errors.inquiryType ? "contact-inquiry-type-error" : undefined
+                        }
+                        required
+                        className={`w-full appearance-none bg-white/80 font-sans text-sm rounded-DEFAULT border px-4 py-3 pr-10 transition-all duration-200 focus:outline-none focus:bg-white focus:ring-2 focus:ring-tulip-200/50 shadow-xs cursor-pointer ${
+                          inquiryType ? "text-charcoal-900" : "text-charcoal-400"
+                        } ${
+                          errors.inquiryType
+                            ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                            : "border-rose-200/90 focus:border-rose-500"
+                        }`}
+                      >
+                        <option value="">Select an inquiry type</option>
+                        {INQUIRY_OPTIONS.map((option) => (
+                          <option key={option} value={option} className="text-charcoal-900">
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-charcoal-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
+                    {errors.inquiryType && (
+                      <p
+                        id="contact-inquiry-type-error"
+                        role="alert"
+                        className="text-xs text-red-500 font-sans mt-0.5"
+                      >
+                        {errors.inquiryType}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Field 4: Message */}
                   <div className="space-y-1.5 text-left">
-                    <label className="text-xs font-sans font-medium uppercase tracking-wider text-charcoal-700 block">
+                    <label
+                      htmlFor="contact-message"
+                      className="text-xs font-sans font-medium uppercase tracking-wider text-charcoal-700 block"
+                    >
                       Message *
                     </label>
                     <textarea
+                      id="contact-message"
                       rows={5}
                       value={message}
                       onChange={(e) => {
-                        setMessage(e.target.value);
-                        if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
+                        const nextVal = e.target.value;
+                        setMessage(nextVal);
+                        if (errors.message) {
+                          setErrors((prev) => ({
+                            ...prev,
+                            message: validateMessage(nextVal),
+                          }));
+                        }
+                      }}
+                      onBlur={(e) => {
+                        setErrors((prev) => ({
+                          ...prev,
+                          message: validateMessage(e.target.value),
+                        }));
                       }}
                       placeholder="How can we help you? Tell us about your dress inquiry, custom fitting, or questions..."
+                      aria-required="true"
+                      aria-invalid={Boolean(errors.message)}
+                      aria-describedby={errors.message ? "contact-message-error" : undefined}
                       className={`w-full px-4 py-3 text-xs sm:text-sm font-sans rounded-xl border ${
-                        errors.message ? "border-red-500" : "border-tulip-200"
-                      } bg-white focus:outline-none focus:ring-2 focus:ring-tulip-200/50 focus:border-rose-500 text-charcoal-900 shadow-xs`}
+                        errors.message
+                          ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                          : "border-tulip-200 focus:border-rose-500 focus:ring-tulip-200/50"
+                      } bg-white focus:outline-none focus:ring-2 text-charcoal-900 shadow-xs`}
                       required
                     />
                     {errors.message && (
-                      <p className="text-xs text-red-500 mt-1">{errors.message}</p>
+                      <p id="contact-message-error" role="alert" className="text-xs text-red-500 font-sans mt-1">
+                        {errors.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Field 5: WhatsApp Replies Consent Checkbox */}
+                  <div className="flex flex-col gap-1 text-left">
+                    <label
+                      htmlFor="contact-whatsapp-consent"
+                      className="flex items-start gap-2.5 cursor-pointer select-none text-xs sm:text-sm font-sans text-charcoal-700"
+                    >
+                      <input
+                        id="contact-whatsapp-consent"
+                        type="checkbox"
+                        checked={whatsappConsent}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setWhatsappConsent(checked);
+                          if (errors.whatsappConsent) {
+                            setErrors((prev) => ({
+                              ...prev,
+                              whatsappConsent: validateWhatsappConsent(checked),
+                            }));
+                          }
+                        }}
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.whatsappConsent)}
+                        aria-describedby={
+                          errors.whatsappConsent ? "contact-consent-error" : undefined
+                        }
+                        required
+                        className="mt-0.5 h-4 w-4 rounded border-rose-300 text-rose-500 focus:ring-rose-400 accent-rose-500 cursor-pointer shrink-0"
+                      />
+                      <span>
+                        I agree to receive WhatsApp replies about my inquiry.{" "}
+                        <span className="text-rose-600" aria-hidden="true">
+                          *
+                        </span>
+                      </span>
+                    </label>
+                    {errors.whatsappConsent && (
+                      <p id="contact-consent-error" role="alert" className="text-xs text-red-500 font-sans mt-0.5">
+                        {errors.whatsappConsent}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -496,14 +856,14 @@ export default function ContactPage() {
                     <span className="text-charcoal-500">• Our studio team will WhatsApp you directly.</span>
                   </div>
 
-                  {/* Field 4: Send Button */}
+                  {/* Send Button */}
                   <Button
                     type="submit"
                     variant="primary"
                     size="lg"
                     className="w-full"
                     isLoading={isSubmitting}
-                    rightIcon={<Sparkles className="w-4 h-4" />}
+                    rightIcon={<ArrowRight className="w-4 h-4" />}
                   >
                     Send
                   </Button>
@@ -531,7 +891,7 @@ export default function ContactPage() {
             <div className="group rounded-3xl overflow-hidden bg-white border border-tulip-200 shadow-soft">
               <div className="relative h-64 sm:h-72 w-full overflow-hidden">
                 <Image
-                  src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=85"
+                  src={IMAGES.studio.fittingRoom}
                   alt="Private Fitting Suite at Ramya Designs Studio"
                   fill
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -555,7 +915,7 @@ export default function ContactPage() {
             <div className="group rounded-3xl overflow-hidden bg-white border border-tulip-200 shadow-soft">
               <div className="relative h-64 sm:h-72 w-full overflow-hidden">
                 <Image
-                  src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=85"
+                  src={IMAGES.studio.fabricLibrary}
                   alt="Silk & Swatch Library at Ramya Designs Studio"
                   fill
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -579,7 +939,7 @@ export default function ContactPage() {
             <div className="group rounded-3xl overflow-hidden bg-white border border-tulip-200 shadow-soft">
               <div className="relative h-64 sm:h-72 w-full overflow-hidden">
                 <Image
-                  src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=800&q=85"
+                  src={IMAGES.studio.artisanWorkshop}
                   alt="The Master Karigar Workshop at Ramya Designs Studio"
                   fill
                   className="object-cover transition-transform duration-700 group-hover:scale-105"

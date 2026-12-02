@@ -10,10 +10,14 @@ import { Input, Textarea } from "@/components/ui/Input";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/components/ui/Toast";
-import { formatINR } from "@/lib/utils";
-import { getMatchingAccessories, ALL_PRODUCTS } from "@/lib/data";
+import { formatINR, getDiscountPercentage } from "@/lib/utils";
+import { getMatchingAccessories, getRelatedProducts } from "@/lib/data";
 import { DressCard } from "@/components/products/DressCard";
 import { QuickViewModal } from "@/components/products/QuickViewModal";
+import { ColorSwatchPicker } from "@/components/products/ColorSwatchPicker";
+import { SaleBadge } from "@/components/products/SaleBadge";
+import { IMAGES } from "@/constants/images";
+import { ALTERATIONS_COPY } from "@/config/content";
 import {
   Heart,
   ShoppingBag,
@@ -25,7 +29,6 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronLeft,
-  Check,
   Scissors,
   ArrowRight,
   MessageCircle,
@@ -113,6 +116,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
       slug: product.slug,
       image: product.images[0].imageUrl,
       size: selectedSize,
+      color: selectedColor,
       priceInr: activePrice,
       quantity: 1,
       customMeasurements:
@@ -121,19 +125,12 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
     });
     toast({
       title: "Added to Your Bag",
-      message: `${product.name} (Size ${selectedSize}) has been added to your bag.`,
+      message: `${product.name} (Size ${selectedSize}, ${selectedColor}) has been added to your bag.`,
       type: "success",
     });
   };
 
-  const relatedProducts = ALL_PRODUCTS.filter(
-    (p) => p.id !== product.id && p.collectionId === product.collectionId
-  ).slice(0, 4);
-
-  const fallbackRelated =
-    relatedProducts.length > 0
-      ? relatedProducts
-      : ALL_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
+  const relatedProducts = getRelatedProducts(product);
 
   const matchingAccessories = getMatchingAccessories(product);
 
@@ -175,7 +172,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                     key={img.id}
                     onClick={() => setActiveImageIndex(idx)}
                     aria-label={`View image ${idx + 1} of ${product.images.length}: ${product.name}`}
-                    className={`relative w-18 h-24 sm:w-20 sm:h-28 rounded-xl overflow-hidden border-2 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+                    className={`relative aspect-[4/5] w-16 sm:w-20 rounded-xl overflow-hidden bg-[#FFF8F8] border-2 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
                       idx === activeImageIndex
                         ? "border-rose-500 shadow-md ring-2 ring-tulip-200"
                         : "border-tulip-200/80 opacity-70 hover:opacity-100"
@@ -197,7 +194,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               ref={imageContainerRef}
               onMouseMove={handleMouseMove}
               onMouseLeave={handleMouseLeave}
-              className="relative aspect-[3/4] w-full rounded-3xl overflow-hidden bg-tulip-100/50 shadow-card border border-tulip-200 cursor-crosshair group"
+              className="relative aspect-[4/5] w-full rounded-3xl overflow-hidden bg-[#FFF8F8] shadow-card border border-tulip-200 cursor-crosshair group"
             >
               <Image
                 src={
@@ -265,16 +262,22 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             </h1>
 
             {/* Pricing */}
-            <div className="flex items-baseline gap-3 my-4">
+            <div className="flex flex-wrap items-center gap-3 my-4">
               <span className="font-serif text-3xl font-medium text-charcoal-900">
                 {formatINR(activePrice)}
               </span>
-              {product.discountedPriceInr && (
-                <span className="font-sans text-base text-charcoal-400 line-through">
-                  {formatINR(product.basePriceInr)}
-                </span>
+              {getDiscountPercentage(product.basePriceInr, product.discountedPriceInr) !== null && (
+                <>
+                  <span className="font-sans text-base text-charcoal-400 line-through">
+                    {formatINR(product.basePriceInr)}
+                  </span>
+                  <SaleBadge
+                    basePriceInr={product.basePriceInr}
+                    discountedPriceInr={product.discountedPriceInr}
+                  />
+                </>
               )}
-              <span className="text-xs font-sans text-charcoal-500 font-light ml-2">
+              <span className="text-xs font-sans text-charcoal-500 font-light">
                 (Inclusive of all taxes)
               </span>
             </div>
@@ -293,25 +296,13 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                     <span className="font-normal text-rose-600">{selectedColor}</span>
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  {product.colors.map((c) => (
-                    <button
-                      key={c.name}
-                      onClick={() => setSelectedColor(c.name)}
-                      className={`relative w-8 h-8 rounded-full border-2 transition-transform ${
-                        selectedColor === c.name
-                          ? "border-rose-500 scale-110 shadow-sm"
-                          : "border-white hover:scale-105"
-                      }`}
-                      style={{ backgroundColor: c.hex }}
-                      title={c.name}
-                    >
-                      {selectedColor === c.name && (
-                        <Check className="w-4 h-4 text-white absolute inset-0 m-auto drop-shadow-md" />
-                      )}
-                    </button>
-                  ))}
-                </div>
+                <ColorSwatchPicker
+                  colors={product.colors}
+                  selectedColor={selectedColor}
+                  onSelect={setSelectedColor}
+                  size="md"
+                  ringOffsetClass="ring-offset-blush-50"
+                />
               </div>
             )}
 
@@ -562,7 +553,10 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       <strong>Shipping:</strong> {product.shippingInfo || "Complimentary insured delivery within 4-6 business days across India."}
                     </p>
                     <p>
-                      <strong>Returns & Exchanges:</strong> We accept complimentary size exchanges and returns within 7 days of delivery for unworn garments with original tags intact.
+                      <strong>Alterations:</strong> {ALTERATIONS_COPY}
+                    </p>
+                    <p>
+                      <strong>Returns &amp; Exchanges:</strong> We accept complimentary size exchanges and returns within 7 days of delivery for unworn garments with original tags intact.
                     </p>
                   </div>
                 )}
@@ -586,29 +580,29 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               {matchingAccessories.map((acc) => (
                 <div
                   key={acc.id}
-                  className="group p-5 rounded-2xl bg-white border border-tulip-200/80 shadow-soft hover:shadow-card transition-all flex flex-col justify-between"
+                  className="group p-3.5 sm:p-5 rounded-2xl bg-white border border-tulip-200/80 shadow-soft hover:shadow-card transition-all flex flex-col justify-between"
                 >
-                  {/* Product-only shot on plain background (no model cropping) */}
-                  <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-blush-50/70 border border-tulip-100 mb-4 p-4 flex items-center justify-center">
+                  {/* Uniform 4:5 portrait frame with warm blush background */}
+                  <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#FFF8F8] border border-tulip-100 mb-3.5 sm:mb-4">
                     <Image
                       src={acc.image}
                       alt={acc.name}
                       fill
-                      className="object-contain object-center transition-transform duration-500 group-hover:scale-105 p-3"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                      sizes="(max-width: 1024px) 50vw, 25vw"
                     />
                   </div>
 
                   {/* Accessory Name and Price */}
-                  <div className="mb-4">
-                    <h4 className="font-serif text-base sm:text-lg text-charcoal-900 group-hover:text-rose-600 transition-colors line-clamp-1">
+                  <div className="mb-3.5 sm:mb-4">
+                    <h4 className="font-serif text-sm sm:text-lg text-charcoal-900 group-hover:text-rose-600 transition-colors line-clamp-2 min-h-[2.5rem] sm:min-h-[3.25rem] leading-snug">
                       {acc.name}
                     </h4>
-                    <span className="font-serif text-base font-medium text-charcoal-800 mt-1 block">
+                    <span className="font-serif text-sm sm:text-base font-medium text-charcoal-800 mt-1 block">
                       {formatINR(acc.priceInr)}
                     </span>
                   </div>
@@ -619,12 +613,16 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                     size="sm"
                     leftIcon={<ShoppingBag className="w-3.5 h-3.5" />}
                     onClick={() => {
+                      const accessoryColor = acc.colorFamilies?.[0]
+                        ? acc.colorFamilies[0].replace(/\b\w/g, (c) => c.toUpperCase())
+                        : undefined;
                       addItem({
                         productId: acc.id,
                         productName: acc.name,
                         slug: acc.id,
                         image: acc.image,
                         size: "Standard",
+                        color: accessoryColor,
                         priceInr: acc.priceInr,
                         quantity: 1,
                         maxStock: 5,
@@ -645,27 +643,29 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           </section>
         )}
 
-        {/* YOU MAY ALSO LIKE CAROUSEL */}
-        <section className="mt-24 pt-16 border-t border-tulip-200">
-          <div className="mb-10 text-center">
-            <span className="text-xs uppercase font-sans tracking-widest text-rose-500 font-semibold mb-1 block">
-              Curated for You
-            </span>
-            <h2 className="font-serif text-3xl md:text-4xl font-normal text-charcoal-900">
-              You May Also Like
-            </h2>
-          </div>
+        {/* YOU MAY ALSO LIKE */}
+        {relatedProducts.length >= 3 && (
+          <section className="mt-24 pt-16 border-t border-tulip-200">
+            <div className="mb-10 text-center">
+              <span className="text-xs uppercase font-sans tracking-widest text-rose-500 font-semibold mb-1 block">
+                Curated for You
+              </span>
+              <h2 className="font-serif text-3xl md:text-4xl font-normal text-charcoal-900">
+                You May Also Like
+              </h2>
+            </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            {fallbackRelated.map((dress) => (
-              <DressCard
-                key={dress.id}
-                product={dress}
-                onQuickView={(p) => setRecommendationQuickView(p)}
-              />
-            ))}
-          </div>
-        </section>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {relatedProducts.map((dress) => (
+                <DressCard
+                  key={dress.id}
+                  product={dress}
+                  onQuickView={(p) => setRecommendationQuickView(p)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* SIZE GUIDE MODAL */}
@@ -773,7 +773,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           {/* Bespoke Pattern Drafting Visual */}
           <div className="relative h-28 w-full rounded-xl overflow-hidden border border-tulip-200">
             <Image
-              src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80"
+              src={IMAGES.studio.tailoringDetail}
               alt="Bespoke Pattern Drafting by Master Karigar"
               fill
               className="object-cover"

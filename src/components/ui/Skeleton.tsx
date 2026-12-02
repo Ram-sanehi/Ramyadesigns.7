@@ -32,7 +32,7 @@ export const ProductCardSkeleton: React.FC = () => {
   return (
     <div className="flex flex-col gap-3.5 w-full">
       {/* Image Skeleton */}
-      <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-tulip-100/50 animate-pulse">
+      <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#FFF8F8] animate-pulse">
         <div className="absolute inset-0 bg-gradient-to-t from-tulip-200/20 to-transparent" />
       </div>
       {/* Title & Tagline Skeleton */}

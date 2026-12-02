@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ import { Address, Order } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ALTERATIONS_COPY } from "@/config/content";
 import {
   ShieldCheck,
   Truck,
@@ -45,7 +46,16 @@ function loadRazorpayScript(): Promise<boolean> {
 }
 
 export default function CheckoutPage() {
-  const { user, addresses, saveAddress, openAuthModal, isLoading: authLoading, recordOrder } = useAuth();
+  const {
+    user,
+    addresses,
+    saveAddress,
+    openAuthModal,
+    continueAsGuest,
+    isLoading: authLoading,
+    isGuestCheckout,
+    recordOrder,
+  } = useAuth();
   const {
     items,
     itemCount,
@@ -81,17 +91,19 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "cod">("razorpay");
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const hasPromptedAuthRef = useRef(false);
 
   // Allow Cash on Delivery setting
   const ALLOW_COD = true;
   const COD_MAX_LIMIT = 50000;
 
-  // Protect route with Auth Gate
+  // Prompt sign-in once when neither authenticated nor checking out as guest
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (!authLoading && !user && !isGuestCheckout && !hasPromptedAuthRef.current) {
+      hasPromptedAuthRef.current = true;
       openAuthModal("/checkout");
     }
-  }, [user, authLoading, openAuthModal]);
+  }, [user, authLoading, isGuestCheckout, openAuthModal]);
 
   // Set default address
   useEffect(() => {
@@ -203,6 +215,7 @@ export default function CheckoutPage() {
               slug: it.slug,
               image: it.image,
               size: it.size,
+              color: it.color,
               unitPriceInr: it.priceInr,
               quantity: it.quantity,
               totalPriceInr: it.priceInr * it.quantity,
@@ -312,6 +325,7 @@ export default function CheckoutPage() {
                   slug: it.slug,
                   image: it.image,
                   size: it.size,
+                  color: it.color,
                   unitPriceInr: it.priceInr,
                   quantity: it.quantity,
                   totalPriceInr: it.priceInr * it.quantity,
@@ -386,17 +400,24 @@ export default function CheckoutPage() {
     );
   }
 
-  if (!user) {
+  if (!user && !isGuestCheckout) {
     return (
       <div className="min-h-screen bg-blush-50 flex flex-col items-center justify-center p-6 text-center">
         <Lock className="w-12 h-12 text-rose-500 mb-4" />
-        <h2 className="font-serif text-3xl text-charcoal-900 mb-2">Authentication Required</h2>
+        <h2 className="font-serif text-3xl text-charcoal-900 mb-2">
+          Sign In or Check Out as Guest
+        </h2>
         <p className="font-sans text-sm text-charcoal-600 max-w-md mb-6">
-          To protect your measurements and order history, please sign in with Email OTP or Google.
+          Sign in to track your orders and saved dresses. You can also check out as a guest.
         </p>
-        <Button variant="primary" onClick={() => openAuthModal("/checkout")} size="lg">
-          Sign In to Complete Checkout
-        </Button>
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <Button variant="primary" onClick={() => openAuthModal("/checkout")} size="lg">
+            Sign In to Complete Checkout
+          </Button>
+          <Button variant="ghost" onClick={continueAsGuest} size="lg">
+            Continue as Guest
+          </Button>
+        </div>
       </div>
     );
   }
@@ -411,11 +432,27 @@ export default function CheckoutPage() {
         <p className="font-sans text-sm text-charcoal-500 max-w-md mb-8 leading-relaxed">
           There are no dresses in your shopping bag to checkout. Please explore our collections and pick your favorite dress first.
         </p>
-        <Link href="/shop">
-          <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-            Explore Studio Shop
-          </Button>
-        </Link>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+          <Link href="/shop" className="w-full sm:w-auto">
+            <Button
+              variant="primary"
+              size="lg"
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+              className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+            >
+              Explore Shop
+            </Button>
+          </Link>
+          <Link href="/shop?category=bridal-festive" className="w-full sm:w-auto">
+            <Button
+              variant="secondary"
+              size="lg"
+              className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+            >
+              Browse Bridal &amp; Festive
+            </Button>
+          </Link>
+        </div>
       </div>
     );
   }
@@ -761,7 +798,7 @@ export default function CheckoutPage() {
                   <span>Complimentary Boutique Packaging Included</span>
                 </div>
                 <p className="text-charcoal-600">
-                  Includes signature blush box, soft tissue wrap, cotton garment bag, and 7-day easy fit alterations guarantee.
+                  Includes signature blush box, soft tissue wrap, and cotton garment bag. {ALTERATIONS_COPY}
                 </p>
               </div>
             </div>

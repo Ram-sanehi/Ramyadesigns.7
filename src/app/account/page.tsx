@@ -82,6 +82,21 @@ function AccountContent() {
     }
   }, [orderSuccess, toast]);
 
+  // Auth error alert if redirected from OAuth callback failure
+  const authError = searchParams.get("error");
+  useEffect(() => {
+    if (authError) {
+      toast({
+        title: "Google Authentication Failed",
+        message:
+          authError === "auth_callback_failed"
+            ? "Could not verify Google authentication. Please check your Supabase credentials in .env.local and ensure Google Provider is enabled in Supabase."
+            : `Authentication error: ${authError}`,
+        type: "error",
+      });
+    }
+  }, [authError, toast]);
+
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsUpdatingProfile(true);
@@ -142,7 +157,7 @@ function AccountContent() {
           Sign in to view your orders, stitching progress, saved addresses, and wishlist.
         </p>
         <Button variant="primary" size="lg" onClick={() => openAuthModal("/account")}>
-          Sign In with Email OTP or Google
+          Sign In with Phone, Email OTP, or Google
         </Button>
       </div>
     );
@@ -205,7 +220,7 @@ function AccountContent() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-3 px-3 sm:px-4 font-sans text-xs sm:text-sm uppercase tracking-wider font-medium flex items-center gap-2 border-b-2 transition-all shrink-0 ${
+              className={`py-3 px-3 sm:px-4 font-sans text-xs sm:text-sm tracking-subtle font-medium flex items-center gap-2 border-b-2 transition-all shrink-0 ${
                 activeTab === tab.id
                   ? "border-rose-500 text-rose-600 font-semibold"
                   : "border-transparent text-charcoal-600 hover:text-charcoal-900"
@@ -239,15 +254,30 @@ function AccountContent() {
             )}
 
             {orders.length === 0 ? (
-              <div className="p-16 rounded-3xl bg-white border border-tulip-200 text-center">
+              <div className="p-6 sm:p-16 rounded-3xl bg-white border border-tulip-200 text-center flex flex-col items-center">
                 <Package className="w-12 h-12 text-rose-300 mx-auto mb-3" />
                 <h3 className="font-serif text-2xl text-charcoal-900 mb-1">No Orders Placed Yet</h3>
                 <p className="font-sans text-xs text-charcoal-500 max-w-sm mx-auto mb-6">
                   Discover our seasonal collections and made-to-measure dresses.
                 </p>
-                <Link href="/shop">
-                  <Button variant="primary">Explore Studio Shop</Button>
-                </Link>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+                  <Link href="/shop" className="w-full sm:w-auto">
+                    <Button
+                      variant="primary"
+                      className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+                    >
+                      Explore Shop
+                    </Button>
+                  </Link>
+                  <Link href="/shop?category=bridal-festive" className="w-full sm:w-auto">
+                    <Button
+                      variant="secondary"
+                      className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+                    >
+                      Browse Bridal &amp; Festive
+                    </Button>
+                  </Link>
+                </div>
               </div>
             ) : (
               orders.map((ord) => (
@@ -421,22 +451,37 @@ function AccountContent() {
             </div>
 
             {wishlistItems.length === 0 ? (
-              <div className="p-16 rounded-3xl bg-white border border-tulip-200 text-center">
+              <div className="p-6 sm:p-16 rounded-3xl bg-white border border-tulip-200 text-center flex flex-col items-center">
                 <Heart className="w-12 h-12 text-rose-300 mx-auto mb-3" />
                 <h3 className="font-serif text-2xl text-charcoal-900 mb-1">Your Wishlist is Empty</h3>
                 <p className="font-sans text-xs text-charcoal-500 max-w-sm mx-auto mb-6">
                   Save your favorite dresses to review them here anytime.
                 </p>
-                <Link href="/shop">
-                  <Button variant="primary">Explore Studio Shop</Button>
-                </Link>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+                  <Link href="/shop" className="w-full sm:w-auto">
+                    <Button
+                      variant="primary"
+                      className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+                    >
+                      Explore Shop
+                    </Button>
+                  </Link>
+                  <Link href="/shop?category=bridal-festive" className="w-full sm:w-auto">
+                    <Button
+                      variant="secondary"
+                      className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
+                    >
+                      Browse Bridal &amp; Festive
+                    </Button>
+                  </Link>
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {wishlistItems.map((item) => (
                   <div key={item.productId} className="bg-white rounded-2xl overflow-hidden border border-tulip-200 shadow-soft p-4 flex flex-col justify-between">
                     <div>
-                      <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-tulip-100/50 mb-3">
+                      <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#FFF8F8] mb-3">
                         <Image src={item.image} alt={item.name} fill className="object-cover object-top" />
                       </div>
                       <h4 className="font-serif text-base text-charcoal-900 line-clamp-1">{item.name}</h4>

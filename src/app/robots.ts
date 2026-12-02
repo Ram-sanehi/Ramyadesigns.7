@@ -1,16 +1,28 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ramyadesigns.com";
+  const baseUrl = getSiteUrl();
 
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/admin/*", "/api/*", "/account/*", "/checkout/*"],
+        disallow: [
+          "/admin",
+          "/admin/",
+          "/api/",
+          "/account",
+          "/account/",
+          "/checkout",
+          "/checkout/",
+          "/cart",
+          "/wishlist",
+        ],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   };
 }

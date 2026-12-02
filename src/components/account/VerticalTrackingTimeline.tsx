@@ -14,6 +14,7 @@ import {
   Package,
 } from "lucide-react";
 import { OrderStatus, OrderStatusHistory } from "@/types";
+import { ALTERATIONS_COPY } from "@/config/content";
 
 interface VerticalTrackingTimelineProps {
   currentStatus: OrderStatus;
@@ -71,7 +72,7 @@ const STANDARD_STAGES: StageDefinition[] = [
     key: "delivered",
     label: "Delivered",
     subtitle: "Completed & Received",
-    defaultNote: "Signed by recipient. Complimentary 7-day fit adjustment window open.",
+    defaultNote: `Signed by recipient. ${ALTERATIONS_COPY}`,
   },
 ];
 

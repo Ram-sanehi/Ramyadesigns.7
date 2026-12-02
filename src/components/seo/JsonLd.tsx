@@ -1,24 +1,27 @@
 import React from "react";
 import { Product } from "@/types";
+import { SOCIAL_LINKS } from "@/config/social";
+import { buildAbsoluteUrl, getSiteUrl } from "@/lib/seo";
 
 export const OrganizationJsonLd: React.FC = () => {
+  const siteUrl = getSiteUrl();
   const schema = {
     "@context": "https://schema.org",
     "@type": "FashionBrand",
     name: "Ramya Designs",
-    alternateName: "Ramya Boutique",
-    url: "https://ramyadesigns.com",
-    logo: "https://ramyadesigns.com/logo.png",
+    alternateName: "Ramya Designs Studio",
+    url: siteUrl,
+    logo: buildAbsoluteUrl("/logo.png"),
     founder: {
       "@type": "Person",
       name: "Ramya",
       jobTitle: "Founder & Creative Director",
     },
     sameAs: [
-      "https://www.instagram.com/ramyadesigns_7?cplk=ZnM1czhub2x2ZW9u",
-      "https://www.facebook.com/share/1kbkGgDq1E/",
-      "https://youtube.com/@ramyadesigns.7?si=D_0GvdqF1telGqpd",
-      "https://pin.it/2iaa196Wi",
+      SOCIAL_LINKS.instagram.url,
+      SOCIAL_LINKS.facebook.url,
+      SOCIAL_LINKS.youtube.url,
+      SOCIAL_LINKS.pinterest.url,
     ],
     contactPoint: {
       "@type": "ContactPoint",
@@ -59,9 +62,9 @@ export const ProductJsonLd: React.FC<{ product: Product }> = ({ product }) => {
     },
     offers: {
       "@type": "Offer",
-      url: `https://ramyadesigns.com/dresses/${product.slug}`,
+      url: buildAbsoluteUrl(`/product/${product.slug}`),
       priceCurrency: "INR",
-      price: product.basePriceInr,
+      price: product.discountedPriceInr || product.basePriceInr,
       itemCondition: "https://schema.org/NewCondition",
       availability:
         (product.stockCount ?? 1) > 0

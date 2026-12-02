@@ -4,18 +4,21 @@ import Image from "next/image";
 import { Metadata } from "next";
 import { Button } from "@/components/ui/Button";
 import { NotFoundIllustration } from "@/components/ui/AtelierIllustrations";
+import { createPageMetadata } from "@/lib/seo";
 import { ArrowRight, Compass, Sparkles, Home } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "404 - Page Not Found | Ramya Designs",
+export const metadata: Metadata = createPageMetadata({
+  title: "404 - Page Not Found",
   description:
-    "The requested page or dress could not be found in our boutique.",
-};
+    "The requested page or handcrafted dress could not be found at Ramya Designs Studio.",
+  path: "/404",
+  index: false,
+});
 
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-blush-50 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
-      <div className="max-w-xl w-full text-center flex flex-col items-center">
+      <div className="max-w-2xl w-full text-center flex flex-col items-center">
         {/* Boutique Monogram Logo Emblem */}
         <div className="relative w-16 h-16 rounded-full overflow-hidden border border-tulip-200 shadow-soft bg-white mb-4 animate-scale-in">
           <Image
@@ -48,26 +51,26 @@ export default function NotFound() {
         </p>
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
           <Link href="/shop" className="w-full sm:w-auto">
             <Button
               variant="primary"
               size="lg"
               rightIcon={<ArrowRight className="w-4 h-4" />}
-              className="w-full sm:w-auto shadow-elevated"
+              className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap shadow-elevated"
             >
-              Explore Studio Shop
+              Explore Shop
             </Button>
           </Link>
 
-          <Link href="/shop?category=Bridal" className="w-full sm:w-auto">
+          <Link href="/shop?category=bridal-festive" className="w-full sm:w-auto">
             <Button
               variant="secondary"
               size="lg"
               leftIcon={<Compass className="w-4 h-4" />}
-              className="w-full sm:w-auto"
+              className="w-full sm:w-auto sm:min-w-[220px] whitespace-nowrap"
             >
-              Bridal & Festive
+              Browse Bridal &amp; Festive
             </Button>
           </Link>
 
@@ -76,7 +79,7 @@ export default function NotFound() {
               variant="ghost"
               size="lg"
               leftIcon={<Home className="w-4 h-4" />}
-              className="w-full sm:w-auto text-charcoal-700 hover:text-rose-600"
+              className="w-full sm:w-auto whitespace-nowrap text-charcoal-700 hover:text-rose-600"
             >
               Home
             </Button>

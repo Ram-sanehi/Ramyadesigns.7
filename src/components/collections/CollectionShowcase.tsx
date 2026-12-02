@@ -147,7 +147,7 @@ export const CollectionShowcase: React.FC<CollectionShowcaseProps> = ({
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsFilterDrawerOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-tulip-200 text-charcoal-900 font-sans text-xs uppercase tracking-wider font-medium hover:border-rose-400 hover:text-rose-600 transition-colors shadow-xs"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-tulip-200 text-charcoal-900 font-sans text-xs tracking-subtle font-medium hover:border-rose-400 hover:text-rose-600 transition-colors shadow-xs"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Filters</span>

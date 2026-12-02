@@ -5,7 +5,9 @@ import Image from "next/image";
 import { TESTIMONIALS } from "@/lib/data";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SlideUp } from "@/components/ui/Motion";
-import { Sparkles, Quote, Heart } from "lucide-react";
+import { Sparkles, Quote } from "lucide-react";
+import { InitialAvatar } from "@/components/ui/InitialAvatar";
+import { ReadAllReviewsLink } from "./ReadAllReviewsLink";
 
 export const TestimonialsSection: React.FC = () => {
   return (
@@ -57,14 +59,7 @@ export const TestimonialsSection: React.FC = () => {
 
                 {/* Customer Avatar & Info */}
                 <div className="pt-5 border-t border-tulip-100 flex items-center gap-3.5">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-rose-300 shrink-0 shadow-xs">
-                    <Image
-                      src={item.avatar}
-                      alt={item.author}
-                      fill
-                      className="object-cover object-top"
-                    />
-                  </div>
+                  <InitialAvatar name={item.author} size="lg" className="shadow-xs" />
                   <div>
                     <span className="font-serif text-base font-medium text-charcoal-900 block leading-tight">
                       {item.author}
@@ -79,6 +74,8 @@ export const TestimonialsSection: React.FC = () => {
           </SlideUp>
         ))}
       </div>
+
+      <ReadAllReviewsLink />
     </section>
   );
 };
