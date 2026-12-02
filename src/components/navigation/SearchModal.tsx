@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { ALL_PRODUCTS } from "@/lib/data";
 import { SOCIAL_LINKS } from "@/config/social";
-import { formatINR } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
+import { Price } from "@/components/price";
 import { getFocusableElements, trapFocusWithinContainer } from "@/lib/focus";
 import {
   safeGetStorageArray,
@@ -473,9 +474,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                             )}
                           </div>
                           <div className="text-right shrink-0 flex items-center gap-2">
-                            <span className="font-serif text-sm font-medium text-charcoal-900">
-                              {formatINR(activePrice)}
-                            </span>
+                            <Price
+                              amount={activePrice}
+                              size="sm"
+                              className={!isComingSoon ? "font-serif text-sm font-medium text-charcoal-900" : undefined}
+                            />
                             <ArrowRight className="w-3.5 h-3.5 text-charcoal-400 group-hover:text-rose-600 transition-colors" />
                           </div>
                         </Link>

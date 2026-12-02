@@ -10,7 +10,9 @@ import { Input, Textarea } from "@/components/ui/Input";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/components/ui/Toast";
-import { formatINR, getDiscountPercentage } from "@/lib/utils";
+import { getDiscountPercentage } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
+import { Price } from "@/components/price";
 import { getMatchingAccessories, getRelatedProducts } from "@/lib/data";
 import { DressCard } from "@/components/products/DressCard";
 import { QuickViewModal } from "@/components/products/QuickViewModal";
@@ -263,23 +265,28 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
             {/* Pricing */}
             <div className="flex flex-wrap items-center gap-3 my-4">
-              <span className="font-serif text-3xl font-medium text-charcoal-900">
-                {formatINR(activePrice)}
-              </span>
-              {getDiscountPercentage(product.basePriceInr, product.discountedPriceInr) !== null && (
-                <>
-                  <span className="font-sans text-base text-charcoal-400 line-through">
-                    {formatINR(product.basePriceInr)}
-                  </span>
-                  <SaleBadge
-                    basePriceInr={product.basePriceInr}
-                    discountedPriceInr={product.discountedPriceInr}
-                  />
-                </>
+              <Price
+                amount={activePrice}
+                size="lg"
+                className={!isComingSoon ? "font-serif text-3xl font-medium text-charcoal-900" : undefined}
+              />
+              {!isComingSoon &&
+                getDiscountPercentage(product.basePriceInr, product.discountedPriceInr) !== null && (
+                  <>
+                    <span className="font-sans text-base text-charcoal-400 line-through">
+                      <Price amount={product.basePriceInr} />
+                    </span>
+                    <SaleBadge
+                      basePriceInr={product.basePriceInr}
+                      discountedPriceInr={product.discountedPriceInr}
+                    />
+                  </>
+                )}
+              {!isComingSoon && (
+                <span className="text-xs font-sans text-charcoal-500 font-light">
+                  (Inclusive of all taxes)
+                </span>
               )}
-              <span className="text-xs font-sans text-charcoal-500 font-light">
-                (Inclusive of all taxes)
-              </span>
             </div>
 
             {/* Short Tagline */}
@@ -414,7 +421,9 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             {/* WhatsApp Direct Inquire Button */}
             <a
               href={`https://wa.me/919214517402?text=${encodeURIComponent(
-                `Hello Ramya Designs Studio! I'm looking at the ${product.name} (₹${activePrice}). Could you help me with sizing or customization?`
+                isComingSoon
+                  ? `Hello Ramya Designs Studio! I'm looking at the ${product.name}. Could you help me with sizing or customization?`
+                  : `Hello Ramya Designs Studio! I'm looking at the ${product.name} (₹${activePrice}). Could you help me with sizing or customization?`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -602,9 +611,13 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                     <h4 className="font-serif text-sm sm:text-lg text-charcoal-900 group-hover:text-rose-600 transition-colors line-clamp-2 min-h-[2.5rem] sm:min-h-[3.25rem] leading-snug">
                       {acc.name}
                     </h4>
-                    <span className="font-serif text-sm sm:text-base font-medium text-charcoal-800 mt-1 block">
-                      {formatINR(acc.priceInr)}
-                    </span>
+                    <div className="mt-1">
+                      <Price
+                        amount={acc.priceInr}
+                        size="sm"
+                        className={!isComingSoon ? "font-serif text-sm sm:text-base font-medium text-charcoal-800" : undefined}
+                      />
+                    </div>
                   </div>
 
                   {/* Add to Bag Button */}
@@ -877,9 +890,11 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
       {/* MOBILE STICKY BOTTOM ACTION BAR */}
       <div className="fixed bottom-16 left-0 right-0 z-30 lg:hidden bg-white/95 backdrop-blur-md border-t border-tulip-200 px-4 py-2.5 flex items-center justify-between shadow-elevated">
         <div className="flex flex-col">
-          <span className="font-serif text-lg font-semibold text-charcoal-900 leading-tight">
-            {formatINR(activePrice)}
-          </span>
+          <Price
+            amount={activePrice}
+            size="sm"
+            className={!isComingSoon ? "font-serif text-lg font-semibold text-charcoal-900 leading-tight" : "mb-0.5"}
+          />
           <span className="font-sans text-[11px] text-charcoal-500">
             Size: <strong className="text-rose-600 font-semibold">{selectedSize}</strong>
           </span>

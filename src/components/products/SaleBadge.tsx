@@ -1,5 +1,6 @@
 import React from "react";
 import { getDiscountPercentage, cn } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
 
 export interface SaleBadgeProps {
   basePriceInr: number;
@@ -16,6 +17,10 @@ export const SaleBadge: React.FC<SaleBadgeProps> = ({
   discountedPriceInr,
   className,
 }) => {
+  if (isComingSoon) {
+    return null;
+  }
+
   const discountPct = getDiscountPercentage(basePriceInr, discountedPriceInr);
   if (discountPct === null) {
     return null;

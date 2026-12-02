@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { EmptyBagIllustration } from "@/components/ui/AtelierIllustrations";
 import { useCart } from "@/context/CartContext";
 import { ALL_PRODUCTS, PAIRS_WELL_WITH_ACCESSORIES } from "@/lib/data";
-import { formatINR } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
+import { Price } from "@/components/price";
 import { CartItem, DressSize } from "@/types";
 import {
   Trash2,
@@ -133,24 +134,30 @@ export const CartDrawer: React.FC = () => {
             <div className="flex flex-col gap-1.5 text-xs font-sans text-charcoal-700">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm font-semibold text-charcoal-900">Subtotal</span>
-                <span className="font-serif text-xl font-bold text-charcoal-900">
-                  {formatINR(subtotalInr)}
-                </span>
+                <Price
+                  amount={subtotalInr}
+                  size="md"
+                  className={!isComingSoon ? "font-serif text-xl font-bold text-charcoal-900" : undefined}
+                />
               </div>
 
-              {discountInr > 0 && (
+              {!isComingSoon && discountInr > 0 && (
                 <div className="flex justify-between text-rose-600 font-medium">
                   <span>Discount ({appliedCoupon?.code})</span>
-                  <span>-{formatINR(discountInr)}</span>
+                  <span>
+                    -<Price amount={discountInr} />
+                  </span>
                 </div>
               )}
 
-              {discountInr > 0 && (
+              {!isComingSoon && discountInr > 0 && (
                 <div className="flex items-baseline justify-between pt-1 border-t border-tulip-200/70">
                   <span className="font-semibold text-charcoal-900">Estimated Total</span>
-                  <span className="font-serif text-lg font-bold text-charcoal-900">
-                    {formatINR(finalTotalInr)}
-                  </span>
+                  <Price
+                    amount={finalTotalInr}
+                    size="md"
+                    className="font-serif text-lg font-bold text-charcoal-900"
+                  />
                 </div>
               )}
 
@@ -161,20 +168,31 @@ export const CartDrawer: React.FC = () => {
             </div>
 
             {/* Full-Width Primary Checkout Button */}
-            <Link
-              href="/checkout"
-              onClick={handleCheckoutClick}
-              className="block w-full"
-            >
+            {isComingSoon ? (
               <Button
                 variant="primary"
                 size="lg"
-                className="w-full justify-center shadow-elevated"
-                rightIcon={<ArrowRight className="w-4 h-4" />}
+                disabled
+                className="w-full justify-center opacity-60 cursor-not-allowed"
               >
-                Checkout
+                Checkout Coming Soon
               </Button>
-            </Link>
+            ) : (
+              <Link
+                href="/checkout"
+                onClick={handleCheckoutClick}
+                className="block w-full"
+              >
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="w-full justify-center shadow-elevated"
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                >
+                  Checkout
+                </Button>
+              </Link>
+            )}
 
             {/* Secondary Bag & Assistance Links */}
             <div className="flex items-center justify-between gap-3 pt-0.5">
@@ -354,9 +372,11 @@ export const CartDrawer: React.FC = () => {
                       </button>
                     </div>
 
-                    <span className="font-serif text-base font-normal text-charcoal-900">
-                      {formatINR(item.priceInr * item.quantity)}
-                    </span>
+                    <Price
+                      amount={item.priceInr * item.quantity}
+                      size="sm"
+                      className={!isComingSoon ? "font-serif text-base font-normal text-charcoal-900" : undefined}
+                    />
                   </div>
                 </div>
               </div>

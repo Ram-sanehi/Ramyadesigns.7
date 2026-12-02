@@ -12,7 +12,7 @@ import { Drawer } from "@/components/ui/Drawer";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { ShopBespokeFaq } from "@/components/ui/ShopBespokeFaq";
-import { formatINR } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
 import {
   SlidersHorizontal,
   ArrowUpDown,
@@ -417,8 +417,12 @@ export const ShopView: React.FC = () => {
                     className="bg-white pl-3 pr-8 py-2 rounded-xl border border-tulip-200 text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-rose-400 cursor-pointer shadow-xs appearance-none text-xs"
                   >
                     <option value="featured">Sort: Featured</option>
-                    <option value="price-low">Price: Low to High</option>
-                    <option value="price-high">Price: High to Low</option>
+                    {!isComingSoon && (
+                      <>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                      </>
+                    )}
                     <option value="popular">Most Loved</option>
                   </select>
                   <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-charcoal-400 pointer-events-none" />
@@ -693,33 +697,35 @@ export const ShopView: React.FC = () => {
           </div>
 
           {/* Price Range */}
-          <div>
-            <label className="block text-[11px] uppercase tracking-wider text-charcoal-500 font-semibold mb-2">
-              Price Range
-            </label>
-            <div className="flex flex-col gap-2">
-              {[
-                { id: "All", label: "All Prices" },
-                { id: "under-30k", label: "Under ₹30,000" },
-                { id: "30k-40k", label: "₹30,000 - ₹40,000" },
-                { id: "above-40k", label: "Above ₹40,000" },
-              ].map((opt) => (
-                <label
-                  key={opt.id}
-                  className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-blush-50 cursor-pointer text-charcoal-700"
-                >
-                  <input
-                    type="radio"
-                    name="priceRange"
-                    checked={priceRange === opt.id}
-                    onChange={() => setPriceRange(opt.id)}
-                    className="accent-rose-500"
-                  />
-                  <span>{opt.label}</span>
-                </label>
-              ))}
+          {!isComingSoon && (
+            <div>
+              <label className="block text-[11px] uppercase tracking-wider text-charcoal-500 font-semibold mb-2">
+                Price Range
+              </label>
+              <div className="flex flex-col gap-2">
+                {[
+                  { id: "All", label: "All Prices" },
+                  { id: "under-30k", label: "Under ₹30,000" },
+                  { id: "30k-40k", label: "₹30,000 - ₹40,000" },
+                  { id: "above-40k", label: "Above ₹40,000" },
+                ].map((opt) => (
+                  <label
+                    key={opt.id}
+                    className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-blush-50 cursor-pointer text-charcoal-700"
+                  >
+                    <input
+                      type="radio"
+                      name="priceRange"
+                      checked={priceRange === opt.id}
+                      onChange={() => setPriceRange(opt.id)}
+                      className="accent-rose-500"
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="pt-4 border-t border-tulip-100 flex items-center gap-3">
             <Button

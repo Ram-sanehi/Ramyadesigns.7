@@ -4,7 +4,9 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Product } from "@/types";
-import { formatINR, getDiscountPercentage } from "@/lib/utils";
+import { getDiscountPercentage } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
+import { Price } from "@/components/price";
 import { SaleBadge } from "@/components/products/SaleBadge";
 
 interface DressCardProps {
@@ -19,6 +21,7 @@ export const DressCard: React.FC<DressCardProps> = ({
 }) => {
   const primaryImg = product.images[0]?.imageUrl || "";
   const hasCompareAtPrice =
+    !isComingSoon &&
     getDiscountPercentage(product.basePriceInr, product.discountedPriceInr) !== null;
   const activePrice = hasCompareAtPrice ? product.discountedPriceInr! : product.basePriceInr;
 
@@ -62,12 +65,14 @@ export const DressCard: React.FC<DressCardProps> = ({
         <div className="mt-3 pt-3 border-t border-tulip-100 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           {/* Price */}
           <div className="flex flex-wrap items-baseline gap-1.5">
-            <span className="font-serif text-base sm:text-lg font-medium text-charcoal-900">
-              {formatINR(activePrice)}
-            </span>
+            <Price
+              amount={activePrice}
+              size="sm"
+              className={!isComingSoon ? "font-serif text-base sm:text-lg font-medium text-charcoal-900" : undefined}
+            />
             {hasCompareAtPrice && (
               <span className="font-sans text-xs text-charcoal-400 line-through">
-                {formatINR(product.basePriceInr)}
+                <Price amount={product.basePriceInr} />
               </span>
             )}
           </div>

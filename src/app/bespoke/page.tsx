@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/Toast";
 import { uploadImageToStorage } from "@/lib/storage";
 import { safeGetStorageArray, safeSetStorageJSON } from "@/lib/localStorage";
 import { ShopBespokeFaq } from "@/components/ui/ShopBespokeFaq";
+import { isComingSoon } from "@/lib/site-mode";
 import {
   Sparkles,
   Upload,
@@ -559,30 +560,32 @@ export default function BespokeInquiryPage() {
                       </div>
 
                       {/* Dropdown 2: Budget Range (₹10,000-₹20,000, ₹20,000-₹40,000, ₹40,000+) */}
-                      <div className="space-y-1.5 text-left">
-                        <label
-                          htmlFor="budget-select"
-                          className="text-xs font-sans font-medium uppercase tracking-wider text-charcoal-700 block"
-                        >
-                          Budget Range *
-                        </label>
-                        <div className="relative">
-                          <select
-                            id="budget-select"
-                            value={budgetRange}
-                            onChange={(e) => setBudgetRange(e.target.value as BudgetOption)}
-                            className="w-full bg-white text-charcoal-900 font-sans text-sm rounded-DEFAULT border border-rose-200 px-4 py-3.5 pr-10 focus:outline-none focus:border-rose-500 focus:bg-white focus:ring-2 focus:ring-tulip-200/50 shadow-xs appearance-none cursor-pointer"
+                      {!isComingSoon && (
+                        <div className="space-y-1.5 text-left">
+                          <label
+                            htmlFor="budget-select"
+                            className="text-xs font-sans font-medium uppercase tracking-wider text-charcoal-700 block"
                           >
-                            <option value="₹10,000-₹20,000">₹10,000-₹20,000</option>
-                            <option value="₹20,000-₹40,000">₹20,000-₹40,000</option>
-                            <option value="₹40,000+">₹40,000+</option>
-                          </select>
-                          <ChevronDown className="w-4 h-4 text-charcoal-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            Budget Range *
+                          </label>
+                          <div className="relative">
+                            <select
+                              id="budget-select"
+                              value={budgetRange}
+                              onChange={(e) => setBudgetRange(e.target.value as BudgetOption)}
+                              className="w-full bg-white text-charcoal-900 font-sans text-sm rounded-DEFAULT border border-rose-200 px-4 py-3.5 pr-10 focus:outline-none focus:border-rose-500 focus:bg-white focus:ring-2 focus:ring-tulip-200/50 shadow-xs appearance-none cursor-pointer"
+                            >
+                              <option value="₹10,000-₹20,000">₹10,000-₹20,000</option>
+                              <option value="₹20,000-₹40,000">₹20,000-₹40,000</option>
+                              <option value="₹40,000+">₹40,000+</option>
+                            </select>
+                            <ChevronDown className="w-4 h-4 text-charcoal-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          </div>
+                          <p className="text-[11px] font-sans text-charcoal-500">
+                            Handmade custom dresses from ₹10,000.
+                          </p>
                         </div>
-                        <p className="text-[11px] font-sans text-charcoal-500">
-                          Handmade custom dresses from ₹10,000.
-                        </p>
-                      </div>
+                      )}
                     </div>
 
                     <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">

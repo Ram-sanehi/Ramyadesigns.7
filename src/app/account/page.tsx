@@ -8,6 +8,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/components/ui/Toast";
 import { formatINR } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
+import { Price } from "@/components/price";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -485,9 +487,13 @@ function AccountContent() {
                         <Image src={item.image} alt={item.name} fill className="object-cover object-top" />
                       </div>
                       <h4 className="font-serif text-base text-charcoal-900 line-clamp-1">{item.name}</h4>
-                      <span className="font-serif text-sm font-medium text-charcoal-900 block mt-1">
-                        {formatINR(item.discountedPriceInr || item.priceInr)}
-                      </span>
+                      <div className="mt-1">
+                        <Price
+                          amount={item.discountedPriceInr || item.priceInr}
+                          size="sm"
+                          className={!isComingSoon ? "font-serif text-sm font-medium text-charcoal-900" : undefined}
+                        />
+                      </div>
                     </div>
 
                     <div className="flex gap-2 mt-4">

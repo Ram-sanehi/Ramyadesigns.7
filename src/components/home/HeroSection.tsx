@@ -6,7 +6,8 @@ import Link from "next/link";
 import { MessageCircle, ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ALL_PRODUCTS } from "@/lib/data";
-import { formatINR } from "@/lib/utils";
+import { Price } from "@/components/price";
+import { isComingSoon } from "@/lib/site-mode";
 import { safeGetStorageArray } from "@/lib/localStorage";
 import { Product } from "@/types";
 
@@ -70,7 +71,13 @@ export const HeroSection: React.FC = () => {
 
         {/* Dynamic price line */}
         <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-tulip-300/40 mb-8 text-xs sm:text-sm font-sans font-medium text-tulip-200">
-          <span>Dresses from {formatINR(minPrice)}</span>
+          {isComingSoon ? (
+            <span>Launching soon</span>
+          ) : (
+            <span>
+              Dresses from <Price amount={minPrice} />
+            </span>
+          )}
           <span className="text-white/40">•</span>
           <span className="text-white/90 font-light">Free delivery across India</span>
         </div>

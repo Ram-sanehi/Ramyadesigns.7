@@ -7,7 +7,9 @@ import { useWishlist } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
-import { formatINR, getDiscountPercentage } from "@/lib/utils";
+import { getDiscountPercentage } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
+import { Price } from "@/components/price";
 import { DressSize, WishlistItem } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -208,10 +210,12 @@ export default function WishlistPage() {
                           </div>
                         )}
 
-                        {hasPriceDrop && (
+                        {!isComingSoon && hasPriceDrop && (
                           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600/90 backdrop-blur-md text-white text-[10px] font-sans font-semibold uppercase tracking-wider shadow-sm">
                             <Tag className="w-3 h-3" />
-                            <span>Save {formatINR(priceDropAmount)}</span>
+                            <span>
+                              Save <Price amount={priceDropAmount} />
+                            </span>
                           </div>
                         )}
                       </div>
@@ -234,24 +238,28 @@ export default function WishlistPage() {
 
                       {/* Pricing */}
                       <div className="flex flex-wrap items-center gap-2 my-2.5">
-                        <span className="font-serif text-xl font-medium text-charcoal-900">
-                          {formatINR(
+                        <Price
+                          amount={
+                            !isComingSoon &&
                             getDiscountPercentage(item.priceInr, item.discountedPriceInr) !== null
                               ? item.discountedPriceInr!
                               : item.priceInr
+                          }
+                          size="md"
+                          className={!isComingSoon ? "font-serif text-xl font-medium text-charcoal-900" : undefined}
+                        />
+                        {!isComingSoon &&
+                          getDiscountPercentage(item.priceInr, item.discountedPriceInr) !== null && (
+                            <>
+                              <span className="font-sans text-xs text-charcoal-400 line-through">
+                                <Price amount={item.priceInr} />
+                              </span>
+                              <SaleBadge
+                                basePriceInr={item.priceInr}
+                                discountedPriceInr={item.discountedPriceInr}
+                              />
+                            </>
                           )}
-                        </span>
-                        {getDiscountPercentage(item.priceInr, item.discountedPriceInr) !== null && (
-                          <>
-                            <span className="font-sans text-xs text-charcoal-400 line-through">
-                              {formatINR(item.priceInr)}
-                            </span>
-                            <SaleBadge
-                              basePriceInr={item.priceInr}
-                              discountedPriceInr={item.discountedPriceInr}
-                            />
-                          </>
-                        )}
                       </div>
 
                       {/* Size Picker for Move to Cart */}

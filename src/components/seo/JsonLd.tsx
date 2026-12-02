@@ -2,6 +2,7 @@ import React from "react";
 import { Product } from "@/types";
 import { SOCIAL_LINKS } from "@/config/social";
 import { buildAbsoluteUrl, getSiteUrl } from "@/lib/seo";
+import { isComingSoon } from "@/lib/site-mode";
 
 export const OrganizationJsonLd: React.FC = () => {
   const siteUrl = getSiteUrl();
@@ -50,6 +51,33 @@ export const OrganizationJsonLd: React.FC = () => {
 
 export const ProductJsonLd: React.FC<{ product: Product }> = ({ product }) => {
   const primaryImg = product.images?.find((img) => img.isPrimary) || product.images?.[0];
+  const offers = isComingSoon
+    ? {
+        "@type": "Offer",
+        url: buildAbsoluteUrl(`/product/${product.slug}`),
+        itemCondition: "https://schema.org/NewCondition",
+        availability: "https://schema.org/PreOrder",
+        seller: {
+          "@type": "Organization",
+          name: "Ramya Designs",
+        },
+      }
+    : {
+        "@type": "Offer",
+        url: buildAbsoluteUrl(`/product/${product.slug}`),
+        priceCurrency: "INR",
+        price: product.discountedPriceInr || product.basePriceInr,
+        itemCondition: "https://schema.org/NewCondition",
+        availability:
+          (product.stockCount ?? 1) > 0
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+        seller: {
+          "@type": "Organization",
+          name: "Ramya Designs",
+        },
+      };
+
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -60,21 +88,7 @@ export const ProductJsonLd: React.FC<{ product: Product }> = ({ product }) => {
       "@type": "Brand",
       name: "Ramya Designs",
     },
-    offers: {
-      "@type": "Offer",
-      url: buildAbsoluteUrl(`/product/${product.slug}`),
-      priceCurrency: "INR",
-      price: product.discountedPriceInr || product.basePriceInr,
-      itemCondition: "https://schema.org/NewCondition",
-      availability:
-        (product.stockCount ?? 1) > 0
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
-      seller: {
-        "@type": "Organization",
-        name: "Ramya Designs",
-      },
-    },
+    offers,
   };
 
   return (

@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { formatINR } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
+import { Price } from "@/components/price";
 import { DressSize } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -89,13 +90,17 @@ export default function CartPage() {
         />
 
         {/* Free Shipping Progress Alert */}
-        {items.length > 0 && (
+        {!isComingSoon && items.length > 0 && (
           <div className="max-w-4xl mx-auto mb-10 p-4 bg-tulip-100/70 rounded-2xl border border-tulip-200">
             <div className="flex items-center justify-between text-xs sm:text-sm font-sans text-charcoal-800 mb-2 font-medium">
               <span>
                 {remainingForFreeShipping <= 0
                   ? "✨ You've unlocked Free Express Delivery across India!"
-                  : `Add ${formatINR(remainingForFreeShipping)} more to enjoy Free Delivery`}
+                  : (
+                    <>
+                      Add <Price amount={remainingForFreeShipping} /> more to enjoy Free Delivery
+                    </>
+                  )}
               </span>
               <span className="font-serif text-sm">
                 {Math.round(progressToFreeShipping)}%
@@ -229,17 +234,20 @@ export default function CartPage() {
                         </div>
 
                         {/* Unit price */}
-                        <span className="font-sans text-xs text-charcoal-500">
-                          Unit Price: {formatINR(item.priceInr)}
+                        <span className="font-sans text-xs text-charcoal-500 flex items-center gap-1.5">
+                          <span>Unit Price:</span>
+                          <Price amount={item.priceInr} size="sm" />
                         </span>
                       </div>
                     </div>
 
                     {/* Quantity & Item Subtotal */}
                     <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-4 pt-4 sm:pt-0 border-t sm:border-t-0 border-tulip-100">
-                      <span className="font-serif text-2xl font-normal text-charcoal-900">
-                        {formatINR(item.priceInr * item.quantity)}
-                      </span>
+                      <Price
+                        amount={item.priceInr * item.quantity}
+                        size="md"
+                        className={!isComingSoon ? "font-serif text-2xl font-normal text-charcoal-900" : undefined}
+                      />
 
                       <div className="flex items-center gap-3">
                         <div className="flex items-center border border-rose-200 rounded-xl bg-white shadow-xs">
@@ -328,29 +336,35 @@ export default function CartPage() {
 
                 {/* Subtotal breakdown */}
                 <div className="flex flex-col gap-3 font-sans text-xs text-charcoal-700 pb-6 border-b border-tulip-100">
-                  <div className="flex justify-between">
+                  <div className="flex justify-between items-center">
                     <span>Subtotal ({itemCount} items)</span>
-                    <span className="font-medium text-charcoal-900">
-                      {formatINR(subtotalInr)}
-                    </span>
+                    <Price
+                      amount={subtotalInr}
+                      size="sm"
+                      className={!isComingSoon ? "font-medium text-charcoal-900" : undefined}
+                    />
                   </div>
 
-                  {discountInr > 0 && (
+                  {!isComingSoon && discountInr > 0 && (
                     <div className="flex justify-between text-rose-600 font-medium">
                       <span>Courtesy Discount ({appliedCoupon?.code})</span>
-                      <span>-{formatINR(discountInr)}</span>
+                      <span>
+                        -<Price amount={discountInr} />
+                      </span>
                     </div>
                   )}
 
-                  <div className="flex justify-between">
+                  <div className="flex justify-between items-center">
                     <span>Insured Shipping Estimate</span>
                     <span className="font-medium text-charcoal-900">
-                      {shippingFeeInr === 0 ? (
+                      {isComingSoon ? (
+                        <Price size="sm" />
+                      ) : shippingFeeInr === 0 ? (
                         <span className="text-emerald-700 font-semibold">
                           Complimentary
                         </span>
                       ) : (
-                        formatINR(shippingFeeInr)
+                        <Price amount={shippingFeeInr} />
                       )}
                     </span>
                   </div>
@@ -362,12 +376,16 @@ export default function CartPage() {
                     Estimated Total
                   </span>
                   <div className="text-right">
-                    <span className="font-serif text-3xl font-bold text-charcoal-900">
-                      {formatINR(finalTotalInr)}
-                    </span>
-                    <span className="block text-[11px] font-sans text-charcoal-400 mt-0.5">
-                      INR • Inclusive of all taxes
-                    </span>
+                    <Price
+                      amount={finalTotalInr}
+                      size="lg"
+                      className={!isComingSoon ? "font-serif text-3xl font-bold text-charcoal-900" : undefined}
+                    />
+                    {!isComingSoon && (
+                      <span className="block text-[11px] font-sans text-charcoal-400 mt-0.5">
+                        INR • Inclusive of all taxes
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -429,23 +447,36 @@ export default function CartPage() {
 
                 {/* Checkout CTA */}
                 <div className="pt-6">
-                  <Link
-                    href="/checkout"
-                    onClick={handleProceedToCheckout}
-                    className="block"
-                  >
+                  {isComingSoon ? (
                     <Button
                       variant="primary"
                       size="lg"
-                      rightIcon={<ArrowRight className="w-4 h-4" />}
-                      className="w-full justify-center py-4 text-sm font-semibold shadow-elevated"
+                      disabled
+                      className="w-full justify-center py-4 text-sm font-semibold opacity-60 cursor-not-allowed"
                     >
-                      Proceed to Checkout
+                      Checkout Coming Soon
                     </Button>
-                  </Link>
+                  ) : (
+                    <Link
+                      href="/checkout"
+                      onClick={handleProceedToCheckout}
+                      className="block"
+                    >
+                      <Button
+                        variant="primary"
+                        size="lg"
+                        rightIcon={<ArrowRight className="w-4 h-4" />}
+                        className="w-full justify-center py-4 text-sm font-semibold shadow-elevated"
+                      >
+                        Proceed to Checkout
+                      </Button>
+                    </Link>
+                  )}
 
                   <p className="text-center text-[11px] font-sans text-charcoal-400 mt-3">
-                    Sign in at checkout or continue as a guest.
+                    {isComingSoon
+                      ? "Online ordering and pricing will be available soon."
+                      : "Sign in at checkout or continue as a guest."}
                   </p>
                 </div>
               </div>

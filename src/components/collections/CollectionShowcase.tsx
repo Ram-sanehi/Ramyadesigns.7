@@ -10,6 +10,7 @@ import { Drawer } from "@/components/ui/Drawer";
 import { Button } from "@/components/ui/Button";
 import { ProductCardSkeleton } from "@/components/ui/Skeleton";
 import { EmptySearchIllustration } from "@/components/ui/AtelierIllustrations";
+import { isComingSoon } from "@/lib/site-mode";
 import {
   SlidersHorizontal,
   ArrowUpDown,
@@ -185,8 +186,12 @@ export const CollectionShowcase: React.FC<CollectionShowcaseProps> = ({
                 className="appearance-none bg-white border border-tulip-200 rounded-xl px-4 py-2 pr-9 font-sans text-xs text-charcoal-900 font-medium focus:outline-none focus:border-rose-500 shadow-xs cursor-pointer"
               >
                 <option value="featured">Featured / Newest</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
+                {!isComingSoon && (
+                  <>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                  </>
+                )}
                 <option value="popular">Most Desired</option>
               </select>
               <ChevronDown className="w-4 h-4 text-charcoal-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -443,33 +448,35 @@ export const CollectionShowcase: React.FC<CollectionShowcaseProps> = ({
           </div>
 
           {/* Price Range Filter */}
-          <div>
-            <h4 className="text-xs font-sans uppercase tracking-widest text-charcoal-900 font-semibold mb-3">
-              Price Range
-            </h4>
-            <div className="flex flex-col gap-2 font-sans text-xs text-charcoal-800">
-              {[
-                { label: "All Prices", value: "All" },
-                { label: "Under ₹30,000", value: "under-30k" },
-                { label: "₹30,000 – ₹40,000", value: "30k-40k" },
-                { label: "Above ₹40,000", value: "above-40k" },
-              ].map((opt) => (
-                <label
-                  key={opt.value}
-                  className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-tulip-100/50 cursor-pointer"
-                >
-                  <input
-                    type="radio"
-                    name="price"
-                    checked={priceRange === opt.value}
-                    onChange={() => setPriceRange(opt.value)}
-                    className="accent-rose-500"
-                  />
-                  <span>{opt.label}</span>
-                </label>
-              ))}
+          {!isComingSoon && (
+            <div>
+              <h4 className="text-xs font-sans uppercase tracking-widest text-charcoal-900 font-semibold mb-3">
+                Price Range
+              </h4>
+              <div className="flex flex-col gap-2 font-sans text-xs text-charcoal-800">
+                {[
+                  { label: "All Prices", value: "All" },
+                  { label: "Under ₹30,000", value: "under-30k" },
+                  { label: "₹30,000 – ₹40,000", value: "30k-40k" },
+                  { label: "Above ₹40,000", value: "above-40k" },
+                ].map((opt) => (
+                  <label
+                    key={opt.value}
+                    className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-tulip-100/50 cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="price"
+                      checked={priceRange === opt.value}
+                      onChange={() => setPriceRange(opt.value)}
+                      className="accent-rose-500"
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </Drawer>
 

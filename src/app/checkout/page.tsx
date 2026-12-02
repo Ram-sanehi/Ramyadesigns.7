@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/components/ui/Toast";
-import { formatINR } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
+import { Price } from "@/components/price";
 import { Address, Order } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -774,9 +775,11 @@ export default function CheckoutPage() {
                       </p>
                     </div>
                   </div>
-                  <span className="font-serif text-lg font-medium text-charcoal-900">
-                    {formatINR(item.priceInr * item.quantity)}
-                  </span>
+                  <Price
+                    amount={item.priceInr * item.quantity}
+                    size="sm"
+                    className={!isComingSoon ? "font-serif text-lg font-medium text-charcoal-900" : undefined}
+                  />
                 </div>
               ))}
             </div>
@@ -805,35 +808,51 @@ export default function CheckoutPage() {
 
             {/* Comprehensive Price Breakdown */}
             <div className="p-6 rounded-2xl bg-blush-50 border border-tulip-200/90 mb-8 flex flex-col gap-3 font-sans text-xs text-charcoal-700">
-              <div className="flex justify-between">
+              <div className="flex justify-between items-center">
                 <span>Subtotal ({itemCount} dresses)</span>
-                <span className="font-medium text-charcoal-900">{formatINR(subtotalInr)}</span>
+                <Price
+                  amount={subtotalInr}
+                  size="sm"
+                  className={!isComingSoon ? "font-medium text-charcoal-900" : undefined}
+                />
               </div>
 
-              {discountInr > 0 && (
+              {!isComingSoon && discountInr > 0 && (
                 <div className="flex justify-between text-rose-600 font-semibold">
                   <span>Courtesy Discount ({appliedCoupon?.code})</span>
-                  <span>-{formatINR(discountInr)}</span>
+                  <span>
+                    -<Price amount={discountInr} />
+                  </span>
                 </div>
               )}
 
-              <div className="flex justify-between">
+              <div className="flex justify-between items-center">
                 <span>Insured White Glove Courier</span>
                 <span className="font-medium text-emerald-700 font-semibold">
-                  {shippingFeeInr === 0 ? "Complimentary" : formatINR(shippingFeeInr)}
+                  {isComingSoon ? (
+                    <Price size="sm" />
+                  ) : shippingFeeInr === 0 ? (
+                    "Complimentary"
+                  ) : (
+                    <Price amount={shippingFeeInr} />
+                  )}
                 </span>
               </div>
 
-              <div className="flex justify-between text-charcoal-500">
-                <span>Estimated Luxury Tax (Included)</span>
-                <span>5% GST Included</span>
-              </div>
+              {!isComingSoon && (
+                <div className="flex justify-between text-charcoal-500">
+                  <span>Estimated Luxury Tax (Included)</span>
+                  <span>5% GST Included</span>
+                </div>
+              )}
 
               <div className="flex justify-between items-baseline pt-4 border-t border-tulip-200 text-sm">
                 <span className="font-bold text-charcoal-900">Total Payable</span>
-                <span className="font-serif text-3xl font-bold text-charcoal-900">
-                  {formatINR(finalTotalInr)}
-                </span>
+                <Price
+                  amount={finalTotalInr}
+                  size="lg"
+                  className={!isComingSoon ? "font-serif text-3xl font-bold text-charcoal-900" : undefined}
+                />
               </div>
             </div>
 
@@ -884,9 +903,11 @@ export default function CheckoutPage() {
                 <span className="font-sans text-xs uppercase tracking-wider text-charcoal-600 font-semibold block">
                   Final Amount to Pay
                 </span>
-                <span className="font-serif text-3xl font-bold text-charcoal-900">
-                  {formatINR(finalTotalInr)}
-                </span>
+                <Price
+                  amount={finalTotalInr}
+                  size="lg"
+                  className={!isComingSoon ? "font-serif text-3xl font-bold text-charcoal-900" : "mt-1"}
+                />
               </div>
               <span className="text-xs font-sans text-emerald-800 bg-white/80 px-3 py-1 rounded-full font-medium shadow-xs">
                 Insured Transaction
@@ -894,83 +915,85 @@ export default function CheckoutPage() {
             </div>
 
             {/* Payment Method Selector */}
-            <div className="flex flex-col gap-4 mb-8">
-              {/* Option 1: Razorpay Luxury Gateway (Default) */}
-              <label
-                onClick={() => setPaymentMethod("razorpay")}
-                className={`p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between ${
-                  paymentMethod === "razorpay"
-                    ? "border-rose-500 bg-tulip-50/40 shadow-sm"
-                    : "border-tulip-200 hover:border-rose-300 bg-white"
-                }`}
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-white border border-tulip-200 flex items-center justify-center text-rose-600 shadow-xs">
-                    <CreditCard className="w-6 h-6 stroke-[1.5]" />
-                  </div>
-                  <div>
-                    <span className="font-sans font-semibold text-sm text-charcoal-900 block">
-                      Razorpay Online Luxury Gateway
-                    </span>
-                    <p className="font-sans text-xs text-charcoal-600">
-                      UPI (Google Pay, PhonePe, Paytm), Credit/Debit Cards, Netbanking & EMI
-                    </p>
-                  </div>
-                </div>
-                <div
-                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                    paymentMethod === "razorpay"
-                      ? "border-rose-500 bg-rose-500 text-white"
-                      : "border-charcoal-300"
-                  }`}
-                >
-                  {paymentMethod === "razorpay" && <Check className="w-3 h-3 stroke-[2.5]" />}
-                </div>
-              </label>
-
-              {/* Option 2: Cash on Delivery (COD) */}
-              {ALLOW_COD && (
+            {!isComingSoon && (
+              <div className="flex flex-col gap-4 mb-8">
+                {/* Option 1: Razorpay Luxury Gateway (Default) */}
                 <label
-                  onClick={() => {
-                    if (finalTotalInr <= COD_MAX_LIMIT) {
-                      setPaymentMethod("cod");
-                    }
-                  }}
+                  onClick={() => setPaymentMethod("razorpay")}
                   className={`p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between ${
-                    paymentMethod === "cod"
+                    paymentMethod === "razorpay"
                       ? "border-rose-500 bg-tulip-50/40 shadow-sm"
-                      : finalTotalInr > COD_MAX_LIMIT
-                      ? "opacity-50 cursor-not-allowed border-gray-200 bg-gray-50"
                       : "border-tulip-200 hover:border-rose-300 bg-white"
                   }`}
                 >
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-white border border-tulip-200 flex items-center justify-center text-rose-600 shadow-xs">
-                      <Banknote className="w-6 h-6 stroke-[1.5]" />
+                      <CreditCard className="w-6 h-6 stroke-[1.5]" />
                     </div>
                     <div>
                       <span className="font-sans font-semibold text-sm text-charcoal-900 block">
-                        Cash on Delivery (COD)
+                        Razorpay Online Luxury Gateway
                       </span>
                       <p className="font-sans text-xs text-charcoal-600">
-                        {finalTotalInr > COD_MAX_LIMIT
-                          ? `Available for orders up to ₹${COD_MAX_LIMIT.toLocaleString("en-IN")}`
-                          : "Pay with Cash or UPI upon insured white-glove arrival"}
+                        UPI (Google Pay, PhonePe, Paytm), Credit/Debit Cards, Netbanking & EMI
                       </p>
                     </div>
                   </div>
                   <div
                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                      paymentMethod === "cod"
+                      paymentMethod === "razorpay"
                         ? "border-rose-500 bg-rose-500 text-white"
                         : "border-charcoal-300"
                     }`}
                   >
-                    {paymentMethod === "cod" && <Check className="w-3 h-3 stroke-[2.5]" />}
+                    {paymentMethod === "razorpay" && <Check className="w-3 h-3 stroke-[2.5]" />}
                   </div>
                 </label>
-              )}
-            </div>
+
+                {/* Option 2: Cash on Delivery (COD) */}
+                {ALLOW_COD && (
+                  <label
+                    onClick={() => {
+                      if (finalTotalInr <= COD_MAX_LIMIT) {
+                        setPaymentMethod("cod");
+                      }
+                    }}
+                    className={`p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between ${
+                      paymentMethod === "cod"
+                        ? "border-rose-500 bg-tulip-50/40 shadow-sm"
+                        : finalTotalInr > COD_MAX_LIMIT
+                        ? "opacity-50 cursor-not-allowed border-gray-200 bg-gray-50"
+                        : "border-tulip-200 hover:border-rose-300 bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-white border border-tulip-200 flex items-center justify-center text-rose-600 shadow-xs">
+                        <Banknote className="w-6 h-6 stroke-[1.5]" />
+                      </div>
+                      <div>
+                        <span className="font-sans font-semibold text-sm text-charcoal-900 block">
+                          Cash on Delivery (COD)
+                        </span>
+                        <p className="font-sans text-xs text-charcoal-600">
+                          {finalTotalInr > COD_MAX_LIMIT
+                            ? `Available for orders up to ₹${COD_MAX_LIMIT.toLocaleString("en-IN")}`
+                            : "Pay with Cash or UPI upon insured white-glove arrival"}
+                        </p>
+                      </div>
+                    </div>
+                    <div
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        paymentMethod === "cod"
+                          ? "border-rose-500 bg-rose-500 text-white"
+                          : "border-charcoal-300"
+                      }`}
+                    >
+                      {paymentMethod === "cod" && <Check className="w-3 h-3 stroke-[2.5]" />}
+                    </div>
+                  </label>
+                )}
+              </div>
+            )}
 
             {/* Final Action Button */}
             <div className="pt-6 border-t border-tulip-100 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -982,16 +1005,27 @@ export default function CheckoutPage() {
                 Back to Review
               </Button>
 
-              <Button
-                variant="primary"
-                size="lg"
-                isLoading={isProcessingPayment}
-                onClick={handleInitiatePayment}
-                rightIcon={<ArrowRight className="w-4 h-4" />}
-                className="w-full sm:w-auto px-10 py-4 shadow-elevated"
-              >
-                {paymentMethod === "cod" ? "Place COD Order" : "Proceed to Razorpay"}
-              </Button>
+              {isComingSoon ? (
+                <Button
+                  variant="primary"
+                  size="lg"
+                  disabled
+                  className="w-full sm:w-auto px-10 py-4 opacity-60 cursor-not-allowed"
+                >
+                  Checkout Coming Soon
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="lg"
+                  isLoading={isProcessingPayment}
+                  onClick={handleInitiatePayment}
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                  className="w-full sm:w-auto px-10 py-4 shadow-elevated"
+                >
+                  {paymentMethod === "cod" ? "Place COD Order" : "Proceed to Razorpay"}
+                </Button>
+              )}
             </div>
           </div>
         )}

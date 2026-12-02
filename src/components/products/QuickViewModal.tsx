@@ -7,7 +7,9 @@ import { Product, DressSize } from "@/types";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { formatINR, getDiscountPercentage } from "@/lib/utils";
+import { getDiscountPercentage } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
+import { Price } from "@/components/price";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/components/ui/Toast";
@@ -132,23 +134,28 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
             </h3>
 
             <div className="flex flex-wrap items-center gap-2.5 my-3">
-              <span className="font-serif text-2xl font-medium text-charcoal-900">
-                {formatINR(activePrice)}
-              </span>
-              {getDiscountPercentage(product.basePriceInr, product.discountedPriceInr) !== null && (
-                <>
-                  <span className="font-sans text-sm text-charcoal-400 line-through">
-                    {formatINR(product.basePriceInr)}
-                  </span>
-                  <SaleBadge
-                    basePriceInr={product.basePriceInr}
-                    discountedPriceInr={product.discountedPriceInr}
-                  />
-                </>
+              <Price
+                amount={activePrice}
+                size="md"
+                className={!isComingSoon ? "font-serif text-2xl font-medium text-charcoal-900" : undefined}
+              />
+              {!isComingSoon &&
+                getDiscountPercentage(product.basePriceInr, product.discountedPriceInr) !== null && (
+                  <>
+                    <span className="font-sans text-sm text-charcoal-400 line-through">
+                      <Price amount={product.basePriceInr} />
+                    </span>
+                    <SaleBadge
+                      basePriceInr={product.basePriceInr}
+                      discountedPriceInr={product.discountedPriceInr}
+                    />
+                  </>
+                )}
+              {!isComingSoon && (
+                <span className="text-xs font-sans text-charcoal-500 font-light">
+                  (Inclusive of all taxes)
+                </span>
               )}
-              <span className="text-xs font-sans text-charcoal-500 font-light">
-                (Inclusive of all taxes)
-              </span>
             </div>
 
             <p className="font-sans text-xs sm:text-sm text-charcoal-600 font-light leading-relaxed mb-5">

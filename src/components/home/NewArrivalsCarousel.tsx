@@ -7,7 +7,9 @@ import { NEW_ARRIVALS } from "@/lib/data";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { formatINR, getDiscountPercentage } from "@/lib/utils";
+import { getDiscountPercentage } from "@/lib/utils";
+import { isComingSoon } from "@/lib/site-mode";
+import { Price } from "@/components/price";
 import { SaleBadge } from "@/components/products/SaleBadge";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -214,18 +216,22 @@ export const NewArrivalsCarousel: React.FC = () => {
 
                     <div className="mt-4 pt-3 border-t border-tulip-100 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-baseline gap-1.5">
-                        <span className="font-serif text-lg font-medium text-charcoal-900">
-                          {formatINR(
+                        <Price
+                          amount={
+                            !isComingSoon &&
                             getDiscountPercentage(dress.basePriceInr, dress.discountedPriceInr) !== null
                               ? dress.discountedPriceInr!
                               : dress.basePriceInr
+                          }
+                          size="sm"
+                          className={!isComingSoon ? "font-serif text-lg font-medium text-charcoal-900" : undefined}
+                        />
+                        {!isComingSoon &&
+                          getDiscountPercentage(dress.basePriceInr, dress.discountedPriceInr) !== null && (
+                            <span className="font-sans text-xs text-charcoal-400 line-through">
+                              <Price amount={dress.basePriceInr} />
+                            </span>
                           )}
-                        </span>
-                        {getDiscountPercentage(dress.basePriceInr, dress.discountedPriceInr) !== null && (
-                          <span className="font-sans text-xs text-charcoal-400 line-through">
-                            {formatINR(dress.basePriceInr)}
-                          </span>
-                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5">
